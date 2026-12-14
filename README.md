@@ -8,8 +8,9 @@ A five-year financial model of a prepaid ambulance membership in Uganda, paid th
 
 Members pay a small monthly fee for an individual or household plan. When an emergency happens, Sauti triages the call and sends a contracted ambulance to the nearest capable hospital. The model follows that business month by month for 60 months and answers three questions: when does it cover its costs, how much money does it need first, and how likely is that across the uncertainty in our assumptions.
 
-- **Market funnel** from the 2024 census down to the cities served (TAM, SAM, ceiling, SOM).
-- **City rollout** starting with greater Kampala (Kampala, Wakiso, Mukono), then cities ranked by population and ambulance availability.
+- **Market funnel** from the 2024 census down to the cities served (TAM, SAM, SOM), with no ceiling on how many join.
+- **Tiered rollout** from greater Kampala (Kampala, Wakiso, Mukono) to the large cities, the towns and rural Uganda, with trips priced by distance to the nearest facility.
+- **Reinvestment** of cash above a reserve into more field teams.
 - **Three channels**: community gatherings, referrals and an optional mobile money operator channel.
 - **Household plan** covering dependants, with their own ambulance use.
 - **A thousand probabilistic runs** with correlated inputs, a cash fan chart and the inputs that drive the spread.
@@ -33,7 +34,7 @@ Every input carries its value, the range used in the runs, an evidence grade and
 node tests/verify.js
 ```
 
-The checks confirm that the model is deterministic, that members add up to everyone who joined when nobody leaves, that no city exceeds its ceiling, that a zero price only loses money, that monthly results reconcile to the total, that closed cities have no members, and that the probabilistic runs reproduce from the same seed.
+The checks confirm that the model is deterministic, that members add up to everyone who joined when nobody leaves, that no tier exceeds a ceiling when one is set, that a zero price only loses money, that monthly results reconcile to the total, that closed tiers have no members, that reinvestment can be switched off, and that the probabilistic runs reproduce from the same seed.
 
 ## Method and validation
 
