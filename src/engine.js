@@ -18,12 +18,13 @@
   // Population: 2024 census (UBOS). Availability: 0 to 1, Sauti's estimate of how
   // readily ambulances can be contracted in that city (1 = greater Kampala).
   // Four tiers that open in sequence. Population: 2024 census (UBOS); tiers 2 to 4 are Sauti's split of it.
-  // offices: hubs the tier needs, each with a launch and a running cost. minAmb: ambulances on retainer.
+  // Existing partner ambulances are used and paid per trip; dispatch is central in Kampala.
+  // minAmb: partner ambulances under contract in the tier (only matters if a retainer is set).
   const AREAS = [
-    { id: 'tier1', name: 'Tier 1: Greater Kampala (Kampala, Wakiso, Mukono)', pop: 6030000, trip: 150000, minAmb: 10, offices: 0 },
-    { id: 'tier2', name: 'Tier 2: Large cities (Jinja, Mbarara, Masaka, Mbale, Arua, Gulu, Hoima, Lira and others)', pop: 2600000, trip: 170000, minAmb: 20, offices: 8 },
-    { id: 'tier3', name: 'Tier 3: Municipalities and towns with a hospital', pop: 5000000, trip: 190000, minAmb: 40, offices: 15 },
-    { id: 'tier4', name: 'Tier 4: Rural Uganda', pop: 32275417, trip: 230000, minAmb: 120, offices: 30 },
+    { id: 'tier1', name: 'Tier 1: Greater Kampala (Kampala, Wakiso, Mukono)', pop: 6030000, trip: 150000, minAmb: 10 },
+    { id: 'tier2', name: 'Tier 2: Large cities (Jinja, Mbarara, Masaka, Mbale, Arua, Gulu, Hoima, Lira and others)', pop: 2600000, trip: 170000, minAmb: 20 },
+    { id: 'tier3', name: 'Tier 3: Municipalities and towns with a hospital', pop: 5000000, trip: 190000, minAmb: 40 },
+    { id: 'tier4', name: 'Tier 4: Rural Uganda', pop: 32275417, trip: 230000, minAmb: 120 },
   ];
 
   /* --------------------------------------------------------------- inputs */
@@ -52,7 +53,7 @@
     ['co', 'Call-outs without transport (% of trips)', 20, 10, 30, 'Estimate', '', 1, 'Usage'],
     ['coc', 'Call-out cost (% of a trip)', 40, 30, 60, 'Estimate', '', 5, 'Usage'],
     ['tpa', 'Trips one ambulance handles per day', 6, 6, 6, 'Estimate', '', 1, 'Usage'],
-    ['retainer', 'Monthly retainer per contracted ambulance ($)', 250, 150, 400, 'Estimate', '', 25, 'Usage'],
+    ['retainer', 'Monthly retainer per partner ambulance ($), 0 when paid per trip only', 0, 0, 0, 'Decision', '', 25, 'Usage'],
     // gatherings channel
     ['t1', 'Field teams in month 1', 4, 4, 4, 'Decision', '', 1, 'Gatherings'],
     ['t6', 'Field teams by month 6', 10, 10, 10, 'Decision', '', 1, 'Gatherings'],
@@ -91,14 +92,18 @@
     ['tech', 'Technology base per month ($)', 2000, 1500, 3000, 'Estimate', '', 100, 'Operations'],
     ['techM', 'Technology per account per month ($)', 0.004, 0.003, 0.006, 'Estimate', '', 0.001, 'Operations'],
     ['ovh', 'Office, legal, compliance, brand per month ($)', 4500, 3500, 6500, 'Estimate', '', 100, 'Operations'],
-    ['cityLaunch', 'One-off cost of opening a regional hub ($)', 15000, 10000, 25000, 'Estimate', '', 1000, 'Operations'],
-    ['cityOps', 'Running cost of a regional hub per month ($)', 2500, 1800, 3500, 'Estimate', '', 100, 'Operations'],
+    ['cityLaunch', 'One-off cost of opening a tier: partner contracts, local launch ($)', 15000, 8000, 30000, 'Estimate', '', 1000, 'Operations'],
+    ['cityOps', 'Partner and field coordinator per open tier, per month ($)', 800, 600, 1200, 'Estimate', '', 50, 'Operations'],
     // finance
+    ['maxHire', 'Most field teams that can be added in a month', 10, 10, 10, 'Decision', '', 1, 'Finance'],
+    ['r2On', 'Follow-on round (1 = yes)', 1, 1, 1, 'Decision', '', 1, 'Finance'],
+    ['r2Month', 'Follow-on round arrives in month', 15, 15, 15, 'Decision', '', 1, 'Finance'],
+    ['r2Amt', 'Follow-on round ($)', 1000000, 1000000, 1000000, 'Decision', '', 50000, 'Finance'],
     ['reinv', 'Reinvest surplus cash in field teams (1 = yes)', 1, 1, 1, 'Decision', '', 1, 'Finance'],
     ['buffer', 'Cash kept in reserve, in months of running costs', 6, 6, 6, 'Decision', '', 1, 'Finance'],
     ['reinvPace', 'Share of the surplus above the reserve spent each month (%)', 10, 10, 10, 'Decision', '', 1, 'Finance'],
     ['tax', 'Corporate income tax (%)', 30, 30, 30, 'Quoted', '', 1, 'Finance'],
-    ['fund', 'Funding raised ($)', 315000, 315000, 315000, 'Quoted', '', 5000, 'Finance'],
+    ['fund', 'Seed round ($)', 315000, 315000, 315000, 'Quoted', '', 5000, 'Finance'],
   ];
 
   const BASE = {};
@@ -110,13 +115,13 @@
   const SCENARIOS = {
     conservative: {
       label: 'Conservative',
-      v: { t1: 3, t6: 6, t12: 10, t24: 15, t60: 20, conv: 5, tOn: 0, hhShare: 25, chG: 6, chR: 5, reinv: 0 },
+      v: { t1: 3, t6: 6, t12: 10, t24: 15, t60: 20, conv: 5, tOn: 0, hhShare: 25, chG: 6, chR: 5, reinv: 0, r2Month: 18, r2Amt: 500000 },
       open: { tier1: 1, tier2: 25, tier3: 0, tier4: 0 },
     },
     base: { label: 'Base', v: { tOn: 1, tStart: 18, tRate: 0.3 }, open: Object.assign({}, BASE_OPEN) },
     aggressive: {
       label: 'Aggressive',
-      v: { t1: 6, t6: 20, t12: 45, t24: 70, t60: 90, tOn: 1, tStart: 9, tRamp: 6, tRate: 0.5, refRate: 1.5 },
+      v: { t1: 6, t6: 20, t12: 45, t24: 70, t60: 90, tOn: 1, tStart: 9, tRamp: 6, tRate: 0.5, refRate: 1.5, r2Month: 12, r2Amt: 1500000, maxHire: 15 },
       open: { tier1: 1, tier2: 7, tier3: 13, tier4: 25 },
     },
   };
@@ -140,6 +145,7 @@
     const k = Math.min(1, (t - v.tStart + 1) / Math.max(1, v.tRamp));
     return walletsOpen * v.tRate / 100 * k;
   }
+  function raised(v, t) { return v.fund + (v.r2On && t >= v.r2Month ? v.r2Amt : 0); }
   function eligible(v, pop) { return pop * v.adult / 100 * v.momo / 100 * v.income / 100; }
 
   /* --------------------------------------------------------------- engine */
@@ -160,7 +166,7 @@
     const livesPerAcct = (1 - v.hhShare / 100) + v.hhShare / 100 * v.hhLives;
     const tripsPerAcctYr = ((1 - v.hhShare / 100) * v.uAdult + v.hhShare / 100 * (v.uAdult + (v.hhLives - 1) * v.uDep)) / 1000;
     const R = keep ? [] : null;
-    let cum = 0, low = 0, carry = 0, be = null, prevTotal = 0, peakNeedMonth = 0, prevCost = 0;
+    let cum = 0, low = 0, carry = 0, be = null, prevTotal = 0, peakNeedMonth = 0, prevCost = 0, prevTeams = v.t1, seedOut = null, lowRaised = Infinity;
     let totals = { rev: 0 };
     const accts = new Array(A).fill(0);
 
@@ -178,9 +184,12 @@
       // 2. gross sign-ups by channel
       // reinvestment: surplus above the reserve funds extra field teams this month
       const perTeam = v.teamCost + v.gpw * 52 / 12 * v.gCost;
-      const surplus = v.fund + cum - v.buffer * prevCost;
-      const extra = v.reinv && t > 1 && surplus > 0 ? Math.floor(surplus * v.reinvPace / 100 / perTeam) : 0;
-      const teams = teamsAt(v, t) + extra;
+      const surplus = raised(v, t) + cum - v.buffer * prevCost;
+      const plan = teamsAt(v, t);
+      let extra = v.reinv && t > 1 && surplus > 0 ? Math.floor(surplus * v.reinvPace / 100 / perTeam) : 0;
+      extra = Math.max(0, Math.min(extra, prevTeams + v.maxHire - plan));
+      const teams = plan + extra;
+      prevTeams = teams;
       let walletsOpen = 0;
       for (let a = 0; a < A; a++) { const om = open[areas[a].id]; if (om && t >= om) walletsOpen += areas[a].pop * v.adult / 100 * v.momo / 100; }
       const gGross = teams * v.gpw * 52 / 12 * v.attend * v.conv / 100;
@@ -231,8 +240,8 @@
       for (let a = 0; a < A; a++) {
         const om = open[areas[a].id];
         if (!om) continue;
-        if (t === om) cityC += v.cityLaunch * areas[a].offices;
-        if (t >= om) cityC += v.cityOps * areas[a].offices;
+        if (t === om) cityC += v.cityLaunch;
+        if (t >= om) cityC += v.cityOps;
       }
       const fieldC = teams * v.teamCost + teams * v.gpw * 52 / 12 * v.gCost;
       const acqC = fieldC + newBy[1] * v.refCost + newBy[2] * v.tCac;
@@ -243,6 +252,8 @@
       carry = Math.max(0, carry - pre);
       const p = pre - tx;
       cum += p; if (cum < low) { low = cum; peakNeedMonth = t; }
+      if (seedOut === null && v.fund + cum < 0) seedOut = t;
+      lowRaised = Math.min(lowRaised, raised(v, t) + cum);
       if (be === null && t > 3 && pre > 0) be = t;
       totals.rev += rev;
       prevTotal = total;
@@ -250,10 +261,10 @@
         t, teams, extra, gross: gGross + rGross + tGross, newG: newBy[0], newR: newBy[1], newT: newBy[2],
         accts: total, aG: acctCh[0], aR: acctCh[1], aT: acctCh[2], lives, open: openCount,
         rev, trips, cpd, tripCost, retain, amb, seats, disp, clin, sup, team, techC, ovh: v.ovh, cityC, fieldC, acqC,
-        pre, tx, p, cum, cash: v.fund + cum, byArea: accts.slice(),
+        pre, tx, p, cum, cash: raised(v, t) + cum, byArea: accts.slice(),
       });
     }
-    return { R, be, need: -low, needMonth: peakNeedMonth, cum, net, livesPerAcct, tripsPerAcctYr, caps };
+    return { R, be, need: -low, needMonth: peakNeedMonth, seedOut, lowRaised, cum, net, livesPerAcct, tripsPerAcctYr, caps };
   }
 
   /* --------------------------------------------------------------- market */
@@ -301,7 +312,7 @@
     const lo = {}, hi = {};
     INPUTS.forEach(x => { lo[x[0]] = Math.min(x[3], v[x[0]]); hi[x[0]] = Math.max(x[4], v[x[0]]); });
     const draws = keys.map(() => new Float64Array(n));
-    const out = { be: new Float64Array(n), need: new Float64Array(n), a24: new Float64Array(n), a60: new Float64Array(n), cash: [] };
+    const out = { be: new Float64Array(n), need: new Float64Array(n), a24: new Float64Array(n), a60: new Float64Array(n), seedOut: new Float64Array(n), lowRaised: new Float64Array(n), cash: [] };
     for (let i = 0; i < n; i++) {
       const fit = normal(r);
       const w = Object.assign({}, v);
@@ -314,7 +325,7 @@
       });
       const s = run(w, open, { keep: true });
       out.be[i] = s.be || 99; out.need[i] = s.need;
-      out.a24[i] = s.R[23].accts; out.a60[i] = s.R[T - 1].accts;
+      out.a24[i] = s.R[23].accts; out.a60[i] = s.R[T - 1].accts; out.seedOut[i] = s.seedOut || 99; out.lowRaised[i] = s.lowRaised;
       out.cash.push(s.R.map(x => x.cash));
     }
     out.keys = keys; out.draws = draws; out.n = n;
@@ -377,6 +388,7 @@
     // 7 telco off means no telco members
     { const r = run(Object.assign({}, b.v, { tOn: 0 }), b.open); ok('With the telco channel off, there are no telco members', r.R.every(x => x.aT === 0)); }
     { const r = run(Object.assign({}, b.v, { reinv: 0 }), b.open); ok('With reinvestment off, no extra teams are hired', r.R.every(x => x.extra === 0)); }
+    { const a = scenario('aggressive'); const r = run(a.v, a.open); let bad = 0; for (let i = 1; i < T; i++) if (r.R[i].extra > 0 && r.R[i].teams - r.R[i - 1].teams > a.v.maxHire) bad++; ok('Reinvestment never adds more teams in a month than the hiring limit', bad === 0); }
     // 8 monotonic in price (more price, more cash, all else equal)
     {
       const lo = run(Object.assign({}, b.v, { price: 3000 }), b.open).cum, hi = run(Object.assign({}, b.v, { price: 4500 }), b.open).cum;
@@ -396,11 +408,11 @@
     // all wallets in the country and run the telco channel alone with every tier open.
     const open = { tier1: 1, tier2: 1, tier3: 1, tier4: 1 };
     const wallets = AREAS.reduce((s, a) => s + a.pop, 0) * BASE.adult / 100 * BASE.momo / 100;
-    const v = Object.assign({}, BASE, { t1: 0, t6: 0, t12: 0, t24: 0, t60: 0, refRate: 0, reinv: 0, tOn: 1, tStart: 1, tRamp: 1, tRate: 92500 / wallets * 100, price: 1000, hhShare: 0 });
+    const v = Object.assign({}, BASE, { t1: 0, t6: 0, t12: 0, t24: 0, t60: 0, refRate: 0, reinv: 0, cityLaunch: 0, cityOps: 0, tOn: 1, tStart: 1, tRamp: 1, tRate: 92500 / wallets * 100, price: 1000, hhShare: 0 });
     const r = run(v, open);
     const joined4 = r.R.slice(0, 4).reduce((s, x) => s + x.newT, 0);
     return { joined4, members4: r.R[3].accts };
   }
 
-  return { T, AREAS, INPUTS, BASE, BASE_OPEN, SCENARIOS, scenario, run, market, simulate, quantile, drivers, verify, externalCheck, teamsAt, telcoAt, eligible, UNCERTAIN };
+  return { raised, T, AREAS, INPUTS, BASE, BASE_OPEN, SCENARIOS, scenario, run, market, simulate, quantile, drivers, verify, externalCheck, teamsAt, telcoAt, eligible, UNCERTAIN };
 });

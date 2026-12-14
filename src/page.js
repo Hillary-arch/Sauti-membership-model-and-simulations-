@@ -112,13 +112,12 @@
   }
   function cities(res) {
     const last = res.R[T - 1];
-    let h = '<thead><tr><th>Tier</th><th>Population</th><th>Adults able to pay</th><th>Opens in month</th><th>Trip cost (Shs)</th><th>Ambulances on retainer, at least</th><th>Regional hubs</th><th>Accounts by month 60</th></tr></thead><tbody>';
+    let h = '<thead><tr><th>Tier</th><th>Population</th><th>Adults able to pay</th><th>Opens in month</th><th>Trip cost (Shs)</th><th>Accounts by month 60</th></tr></thead><tbody>';
     M.AREAS.forEach((a, i) => {
       const trip = V['trip_' + a.id] !== undefined ? V['trip_' + a.id] : a.trip;
       h += `<tr><td style="white-space:normal">${a.name}</td><td>${int(a.pop)}</td><td>${int(M.eligible(V, a.pop))}</td>
         <td><input data-o="${a.id}" type="number" min="0" max="60" step="1" value="${OPEN[a.id] || 0}" aria-label="${esc(a.name)} opens in month"${i === 0 ? ' disabled' : ''}></td>
         <td><input class="trip" data-t="${a.id}" type="number" step="5000" value="${trip}" aria-label="${esc(a.name)} trip cost"></td>
-        <td>${a.minAmb}</td><td>${a.offices}</td>
         <td>${OPEN[a.id] ? rnd(last.byArea[i]) : '<span class="note">not opened</span>'}</td></tr>`;
     });
     $('cities').innerHTML = h + '</tbody>';
@@ -162,14 +161,24 @@
   }
   function ops(res) {
     const pk = [6, 12, 24, 36, 48, 60].map(t => res.R[t - 1]);
-    const rows = [['Paying accounts', x => rnd(x.accts)], ['People covered', x => rnd(x.lives)], ['Tiers open', x => x.open], ['Field teams, reinvestment included', x => x.teams], ['Ambulance trips a month', x => int(x.trips)], ['Calls a day, with call-outs', x => x.cpd.toFixed(0)], ['Ambulances on contract', x => x.amb], ['Dispatchers, around the clock', x => x.disp], ['Triage clinicians', x => x.clin], ['Support agents', x => x.sup], ['Running costs a month', x => usd(x.team + x.techC + x.ovh + x.cityC + x.retain)]];
+    const rows = [['Paying accounts', x => rnd(x.accts)], ['People covered', x => rnd(x.lives)], ['Tiers open', x => x.open], ['Field teams, reinvestment included', x => x.teams], ['Ambulance trips a month', x => int(x.trips)], ['Calls a day, with call-outs', x => x.cpd.toFixed(0)], ['Partner ambulances in use', x => x.amb], ['Dispatchers, around the clock', x => x.disp], ['Triage clinicians', x => x.clin], ['Support agents', x => x.sup], ['Running costs a month', x => usd(x.team + x.techC + x.ovh + x.cityC + x.retain)]];
     $('ops').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
   function funding(res) {
     const R = res.R, low = R.reduce((a, x) => x.cash < a.cash ? x : a, R[0]);
-    $('fundp').textContent = `Starting from $${int(V.fund)}, cash reaches its lowest point in month ${low.t} at ${usd(low.cash)}. ${low.cash >= 0 ? `This means the raise carries the company through its loss-making stretch with ${usd(low.cash)} to spare.` : `This leaves the company ${usd(-low.cash)} short at its low point, hence the need for more money, a slower opening of tiers or a cheaper way of finding members.`} Grant funding for the Mukono public programme sits in separate accounts and is left out of these figures.`;
+    const seedLow = R.reduce((a, x) => Math.min(a, V.fund + x.cum), Infinity);
+    const before = V.r2On ? R.slice(0, V.r2Month - 1) : R;
+    const lowB = before.reduce((a, x) => x.cash < a.cash ? x : a, before[0]);
+    const atR2 = V.r2On ? R[V.r2Month - 2] : null;
+    let txt = `The company raises in stages. A seed of $${int(V.fund)} carries it from launch`;
+    txt += V.r2On ? ` to a follow-on round of ${usd(V.r2Amt)} in month ${V.r2Month}, which pays for speed rather than survival. ` : `, with no further round in this case. `;
+    txt += lowB.cash >= 0 ? `On the seed alone cash never falls below ${usd(lowB.cash)}` : `On the seed alone the company runs out of cash in month ${before.find(x => x.cash < 0).t}, ${V.r2On && before.find(x => x.cash < 0).t < V.r2Month ? 'before the next round arrives, hence the seed must be larger, the early hiring slower or the round earlier' : 'and needs more money'}`;
+    if (atR2) txt += `. By the time the round arrives the service has about ${rnd(atR2.accts)} paying accounts and brings in about ${usd(atR2.rev)} a month, which is the traction the round is raised on.`;
+    else txt += '.';
+    txt += ` Grant funding for the Mukono public programme sits in separate accounts and is left out of these figures.`;
+    $('fundp').textContent = txt;
     const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, a[11].accts, a[11].lives, S('rev'), S('tripCost') + S('retain'), S('acqC'), S('team'), S('techC') + S('ovh'), S('cityC'), S('tx'), S('p'), a[11].cash]; });
-    $('yr').innerHTML = '<thead><tr><th>Year</th><th>Accounts, year end</th><th>People covered</th><th>Revenue</th><th>Ambulances</th><th>Finding members</th><th>Team</th><th>Tech and overheads</th><th>Cities</th><th>Tax</th><th>Result</th><th>Cash, year end</th></tr></thead><tbody>' +
+    $('yr').innerHTML = '<thead><tr><th>Year</th><th>Accounts, year end</th><th>People covered</th><th>Revenue</th><th>Ambulances</th><th>Finding members</th><th>Team</th><th>Tech and overheads</th><th>Tier launches</th><th>Tax</th><th>Result</th><th>Cash, year end</th></tr></thead><tbody>' +
       ys.map(y => `<tr><td>${y[0]}</td><td>${rnd(y[1])}</td><td>${rnd(y[2])}</td><td>${usd(y[3])}</td>${y.slice(4, 10).map(v => `<td>${v ? usd(-v) : '$0'}</td>`).join('')}<td>${usd(y[10])}</td><td>${usd(y[11])}</td></tr>`).join('') + '</tbody>';
   }
   function unit(res) {
@@ -193,7 +202,7 @@
     ];
     $('unit').innerHTML = '<thead><tr><th></th>' + ch.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${ch.map(c => `<td>${f(c)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
-  const MONCOLS = [['Month', 't'], ['Tiers open', 'open'], ['Field teams', 'teams'], ['Of which from reinvestment', 'extra'], ['New, gatherings', 'newG'], ['New, referrals', 'newR'], ['New, telco', 'newT'], ['Accounts', 'accts'], ['People covered', 'lives'], ['Revenue $', 'rev'], ['Ambulance trips $', 'tripCost'], ['Ambulance retainers $', 'retain'], ['Finding members $', 'acqC'], ['Team $', 'team'], ['Technology $', 'techC'], ['Overheads $', 'ovh'], ['Cities $', 'cityC'], ['Tax $', 'tx'], ['Result $', 'p'], ['Cash $', 'cash']];
+  const MONCOLS = [['Month', 't'], ['Tiers open', 'open'], ['Field teams', 'teams'], ['Of which from reinvestment', 'extra'], ['New, gatherings', 'newG'], ['New, referrals', 'newR'], ['New, telco', 'newT'], ['Accounts', 'accts'], ['People covered', 'lives'], ['Revenue $', 'rev'], ['Ambulance trips $', 'tripCost'], ['Ambulance retainers $', 'retain'], ['Finding members $', 'acqC'], ['Team $', 'team'], ['Technology $', 'techC'], ['Overheads $', 'ovh'], ['Tier launches $', 'cityC'], ['Tax $', 'tx'], ['Result $', 'p'], ['Cash $', 'cash']];
   function monthly(res) {
     $('mon').innerHTML = '<thead><tr>' + MONCOLS.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>' + res.R.map(x => '<tr>' + MONCOLS.map(c => `<td>${int(x[c[1]])}</td>`).join('') + '</tr>').join('') + '</tbody>';
   }
@@ -206,10 +215,10 @@
     const p10 = [], p50 = [], p90 = [];
     for (let t = 0; t < T; t++) { const col = sim.cash.map(c => c[t]); p10.push(q(col, .1)); p50.push(q(col, .5)); p90.push(q(col, .9)); }
     FAN = { p10, p50, p90 }; drawFan();
-    const cov = Array.from(sim.need).filter(x => x <= V.fund).length / sim.n, in24 = Array.from(sim.be).filter(b => b <= 24).length / sim.n;
+    const seedOK = V.r2On ? Array.from(sim.seedOut).filter(x => x >= V.r2Month).length / sim.n : Array.from(sim.need).filter(x => x <= V.fund).length / sim.n, in24 = Array.from(sim.be).filter(b => b <= 24).length / sim.n;
     const bl = b => b >= 99 ? 'beyond month 60' : 'month ' + b, base = RES.be;
     $('concl').innerHTML = `<div><b>${base ? 'Month ' + base : 'None in 60'}</b><span>is the first month in which membership income covers every cost of running the service in this case. Across a thousand runs with the uncertain inputs varied, four in every five land between ${bl(q(sim.be, .1))} and ${bl(q(sim.be, .9))}, and ${Math.round(in24 * 100)}% do so within two years.</span></div>
-      <div><b>${Math.round(cov * 100)}%</b><span>of runs reach that point on the $${int(V.fund)} being raised. The typical run needs about ${usd(q(sim.need, .5))}, and raising ${usd(q(sim.need, .8))} would cover four runs in five.</span></div>
+      <div><b>${Math.round(seedOK * 100)}%</b><span>of runs ${V.r2On ? `keep the $${int(V.fund)} seed going until the follow-on round in month ${V.r2Month}, and every run that gets there is carried by it` : `reach break-even on the $${int(V.fund)} seed`}. The typical run needs about ${usd(q(sim.need, .5))} before it covers its costs, and a seed of ${usd(q(sim.need, .8))} would carry four runs in five.</span></div>
       <div><b>${kf(q(sim.a24, .5))}</b><span>paying accounts at month 24 in the typical run, with four in five between ${kf(q(sim.a24, .1))} and ${kf(q(sim.a24, .9))}. By month 60 the typical run holds ${kf(q(sim.a60, .5))}.</span></div>`;
     $('mcnote').textContent = `A run here means the whole five-year model recalculated once, with each uncertain input drawn at random from within its range in the assumptions table. This is the ${M.SCENARIOS[SC].label.toLowerCase()} case${V.tOn ? ', telco channel included' : ''}.`;
     const dv = M.drivers(sim, 'need').slice(0, 10), mx = dv[0] ? dv[0].share : 1;
@@ -258,7 +267,7 @@
       const X = await loadXLSX(); const wb = X.utils.book_new(); const R = RES.R;
       const sum = [['Sauti membership model', M.SCENARIOS[SC].label + ' case'], ['Link to this case', PUBLIC_URL + '#c=' + encode()], [],
         ['First month covering all costs', RES.be || 'none in 60'], ['Cash needed before then ($)', Math.round(RES.need)], ['Accounts at month 24', Math.round(R[23].accts)], ['People covered at month 24', Math.round(R[23].lives)], ['Accounts at month 60', Math.round(R[T - 1].accts)], ['People covered at month 60', Math.round(R[T - 1].lives)]];
-      if (SIM) { const q = (a, p) => M.quantile(a, p); sum.push([], ['Thousand runs'], ['Runs where the raise is enough (%)', Math.round(Array.from(SIM.need).filter(x => x <= V.fund).length / SIM.n * 100)], ['Cash needed, typical run ($)', Math.round(q(SIM.need, .5))], ['Cash needed to cover four runs in five ($)', Math.round(q(SIM.need, .8))]); }
+      if (SIM) { const q = (a, p) => M.quantile(a, p); sum.push([], ['Thousand runs'], ['Runs where the seed lasts until the follow-on round (%)', Math.round(Array.from(SIM.seedOut).filter(x => x >= V.r2Month).length / SIM.n * 100)], ['Cash needed, typical run ($)', Math.round(q(SIM.need, .5))], ['Cash needed to cover four runs in five ($)', Math.round(q(SIM.need, .8))]); }
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(sum), 'Summary');
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['Group', 'Input', 'Value', 'Low', 'High', 'Evidence', 'Source']].concat(M.INPUTS.map(r => [r[8], r[1], V[r[0]], r[3], r[4], r[5], r[6] ? 'Source ' + r[6].slice(1) : '']))), 'Inputs');
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['Tier', 'Population', 'Adults able to pay', 'Opens in month', 'Trip cost (Shs)', 'Ambulances on retainer', 'Regional hubs', 'Accounts at month 60']].concat(M.AREAS.map((a, i) => [a.name, a.pop, Math.round(M.eligible(V, a.pop)), OPEN[a.id] || 'not opened', V['trip_' + a.id] !== undefined ? V['trip_' + a.id] : a.trip, a.minAmb, a.offices, Math.round(R[T - 1].byArea[i])]))), 'Tiers');
