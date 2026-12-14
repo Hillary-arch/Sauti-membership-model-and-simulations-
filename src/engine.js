@@ -1,0 +1,393 @@
+/*
+ * Sauti membership model: engine
+ * A 60-month cohort model of a prepaid ambulance membership sold through
+ * gatherings, referrals and (optionally) a mobile money operator, rolled out
+ * across greater Kampala and then other Ugandan cities.
+ *
+ * Pure functions, no DOM. Runs in the browser (window.SautiModel) and in Node.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SautiModel = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const T = 60; // months
+
+  /* ---------------------------------------------------------------- areas */
+  // Population: 2024 census (UBOS). Availability: 0 to 1, Sauti's estimate of how
+  // readily ambulances can be contracted in that city (1 = greater Kampala).
+  const AREAS = [
+    { id: 'gk',  name: 'Greater Kampala (Kampala, Wakiso, Mukono)', pop: 6030000, avail: 1.0, trip: 150000, minAmb: 10 },
+    { id: 'jin', name: 'Jinja City',   pop: 292386, avail: 0.8, trip: 170000, minAmb: 2 },
+    { id: 'mba', name: 'Mbarara City', pop: 264425, avail: 0.8, trip: 170000, minAmb: 2 },
+    { id: 'mas', name: 'Masaka City',  pop: 294166, avail: 0.7, trip: 170000, minAmb: 2 },
+    { id: 'mbl', name: 'Mbale City',   pop: 290414, avail: 0.7, trip: 180000, minAmb: 2 },
+    { id: 'aru', name: 'Arua City',    pop: 380824, avail: 0.5, trip: 200000, minAmb: 2 },
+    { id: 'gul', name: 'Gulu City',    pop: 233271, avail: 0.7, trip: 190000, minAmb: 2 },
+    { id: 'hoi', name: 'Hoima City',   pop: 141442, avail: 0.5, trip: 190000, minAmb: 2 },
+  ];
+
+  /* --------------------------------------------------------------- inputs */
+  // [key, label, base, low, high, grade, source, step, group]
+  // low/high are the range used in the probabilistic runs. Equal = held fixed.
+  const INPUTS = [
+    // market
+    ['adult', 'Adults aged 18 and over (% of population)', 50, 50, 50, 'Published', 's8', 1, 'Market'],
+    ['momo', 'Adults using mobile money (%)', 75, 65, 85, 'Estimate', 's5', 1, 'Market'],
+    ['income', 'Of those, with income to spend each month (%)', 70, 60, 80, 'Estimate', '', 1, 'Market'],
+    ['maxPen', 'Most of the eligible adults who would ever join (%)', 40, 25, 55, 'Estimate', '', 1, 'Market'],
+    ['natPop', 'Population of Uganda', 45905417, 45905417, 45905417, 'Published', 's8', 1, 'Market'],
+    // product
+    ['price', 'Individual plan per month (Shs)', 3700, 3700, 3700, 'Published', 's4', 100, 'Product'],
+    ['hhPrice', 'Household plan per month (Shs)', 9000, 9000, 9000, 'Estimate', 's4', 500, 'Product'],
+    ['hhShare', 'Accounts on the household plan (%)', 30, 15, 45, 'Estimate', '', 1, 'Product'],
+    ['hhLives', 'People covered by a household account', 4.5, 3.5, 5.5, 'Published', 's8', 0.5, 'Product'],
+    ['fx', 'Exchange rate (Shs per $)', 3800, 3800, 3800, 'Published', '', 50, 'Product'],
+    ['vat', 'VAT on membership (%)', 0, 0, 0, 'Quoted', 's7', 18, 'Product'],
+    ['momoFee', 'Mobile money collection fee (%)', 2, 1, 3, 'Quoted', 's10', 0.5, 'Product'],
+    ['failed', 'Payments that fail in a month (%)', 6, 3, 12, 'Estimate', 's10', 1, 'Product'],
+    // usage and trips
+    ['uAdult', 'Trips per 1,000 paying adults a year', 16, 8, 30, 'Published', 's2', 1, 'Usage'],
+    ['uDep', 'Trips per 1,000 dependants a year (children, mothers, elderly)', 22, 10, 40, 'Estimate', 's3', 1, 'Usage'],
+    ['tripMult', 'Trip cost multiplier on the city figures', 1, 0.75, 1.35, 'Published', 's1', 0.05, 'Usage'],
+    ['co', 'Call-outs without transport (% of trips)', 20, 10, 30, 'Estimate', '', 1, 'Usage'],
+    ['coc', 'Call-out cost (% of a trip)', 40, 30, 60, 'Estimate', '', 5, 'Usage'],
+    ['tpa', 'Trips one ambulance handles per day', 6, 6, 6, 'Estimate', '', 1, 'Usage'],
+    ['retainer', 'Monthly retainer per contracted ambulance ($)', 250, 150, 400, 'Estimate', '', 25, 'Usage'],
+    // gatherings channel
+    ['t1', 'Field teams in month 1', 4, 4, 4, 'Decision', '', 1, 'Gatherings'],
+    ['t6', 'Field teams by month 6', 10, 10, 10, 'Decision', '', 1, 'Gatherings'],
+    ['t12', 'Field teams by month 12', 20, 20, 20, 'Decision', '', 1, 'Gatherings'],
+    ['t24', 'Field teams by month 24', 30, 30, 30, 'Decision', '', 1, 'Gatherings'],
+    ['t60', 'Field teams by month 60', 40, 40, 40, 'Decision', '', 1, 'Gatherings'],
+    ['gpw', 'Gatherings per team per week', 5, 3, 7, 'Estimate', '', 1, 'Gatherings'],
+    ['attend', 'People reached per gathering', 200, 100, 350, 'Estimate', '', 10, 'Gatherings'],
+    ['conv', 'Share who sign up (%)', 8, 3, 14, 'Estimate', 's9', 0.5, 'Gatherings'],
+    ['gCost', 'Cost of a gathering: transport, host, materials ($)', 20, 10, 40, 'Estimate', '', 5, 'Gatherings'],
+    ['teamCost', 'Monthly cost of a field team of three ($)', 900, 750, 1200, 'Estimate', '', 50, 'Gatherings'],
+    ['chG', 'Members leaving per month, gatherings (%)', 5, 3.5, 8, 'Published', 's6', 0.5, 'Gatherings'],
+    // referrals
+    ['refRate', 'Members who bring in a new member each month (%)', 1, 0.3, 2, 'Estimate', '', 0.1, 'Referrals'],
+    ['refCost', 'Reward per referred member ($)', 0.5, 0.5, 0.5, 'Decision', '', 0.1, 'Referrals'],
+    ['chR', 'Members leaving per month, referrals (%)', 4, 3, 6, 'Estimate', 's6', 0.5, 'Referrals'],
+    // telco channel
+    ['tOn', 'Telco channel on (1 = yes)', 0, 0, 0, 'Decision', '', 1, 'Telco'],
+    ['tStart', 'Telco channel starts in month', 12, 12, 12, 'Decision', '', 1, 'Telco'],
+    ['tRamp', 'Months for the telco channel to reach full volume', 6, 3, 9, 'Estimate', '', 1, 'Telco'],
+    ['tVol', 'Telco sign-ups per month at full volume', 40000, 15000, 90000, 'Published', 's11', 5000, 'Telco'],
+    ['tShare', 'Telco share of telco-channel revenue (%)', 30, 20, 40, 'Estimate', '', 1, 'Telco'],
+    ['tCac', 'Marketing cost per telco sign-up ($)', 0.5, 0.25, 1, 'Estimate', '', 0.25, 'Telco'],
+    ['chT', 'Members leaving per month, telco (%)', 8, 6, 12, 'Estimate', 's6', 0.5, 'Telco'],
+    ['early', 'Early leaving, months 1 to 3 (times the steady rate)', 2, 1.5, 3, 'Estimate', '', 0.5, 'Retention'],
+    // operations
+    ['seat', 'Calls a day one dispatch seat handles', 30, 30, 30, 'Estimate', '', 1, 'Operations'],
+    ['dps', 'Dispatchers per seat, around the clock', 5, 5, 5, 'Estimate', '', 1, 'Operations'],
+    ['cps', 'Triage clinicians per seat', 3, 3, 3, 'Estimate', '', 1, 'Operations'],
+    ['dSal', 'Dispatcher pay per month ($)', 350, 300, 450, 'Estimate', '', 25, 'Operations'],
+    ['cSal', 'Triage clinician pay per month ($)', 600, 500, 800, 'Estimate', '', 25, 'Operations'],
+    ['mps', 'Accounts per support agent', 15000, 10000, 20000, 'Estimate', '', 1000, 'Operations'],
+    ['sSal', 'Support agent pay per month ($)', 300, 250, 400, 'Estimate', '', 25, 'Operations'],
+    ['core', 'Core team per month at launch ($)', 11000, 9500, 14000, 'Estimate', '', 500, 'Operations'],
+    ['coreStep', 'Added management per 100,000 accounts per month ($)', 3000, 2000, 5000, 'Estimate', '', 500, 'Operations'],
+    ['tech', 'Technology base per month ($)', 2000, 1500, 3000, 'Estimate', '', 100, 'Operations'],
+    ['techM', 'Technology per account per month ($)', 0.004, 0.003, 0.006, 'Estimate', '', 0.001, 'Operations'],
+    ['ovh', 'Office, legal, compliance, brand per month ($)', 4500, 3500, 6500, 'Estimate', '', 100, 'Operations'],
+    ['cityLaunch', 'One-off cost of opening a city ($)', 15000, 10000, 25000, 'Estimate', '', 1000, 'Operations'],
+    ['cityOps', 'Running cost of a city office per month ($)', 2500, 1800, 3500, 'Estimate', '', 100, 'Operations'],
+    // finance
+    ['tax', 'Corporate income tax (%)', 30, 30, 30, 'Quoted', '', 1, 'Finance'],
+    ['fund', 'Funding raised ($)', 315000, 315000, 315000, 'Quoted', '', 5000, 'Finance'],
+  ];
+
+  const BASE = {};
+  INPUTS.forEach(r => { BASE[r[0]] = r[2]; });
+  // opening month per area (0 = not opened in the 60 months); Kampala opens at 1
+  const BASE_OPEN = { gk: 1, jin: 13, mba: 16, mas: 19, mbl: 22, aru: 28, gul: 31, hoi: 36 };
+
+  const SCENARIOS = {
+    conservative: {
+      label: 'Conservative',
+      v: { t1: 3, t6: 6, t12: 10, t24: 15, t60: 20, conv: 5, tOn: 0, hhShare: 25 },
+      open: { gk: 1, jin: 25, mba: 31, mas: 37, mbl: 0, aru: 0, gul: 0, hoi: 0 },
+    },
+    base: { label: 'Base', v: {}, open: Object.assign({}, BASE_OPEN) },
+    aggressive: {
+      label: 'Aggressive',
+      v: { t1: 6, t6: 20, t12: 45, t24: 70, t60: 90, tOn: 1, tStart: 9, tRamp: 6, tVol: 60000, maxPen: 45, refRate: 1.5 },
+      open: { gk: 1, jin: 7, mba: 9, mas: 11, mbl: 13, aru: 16, gul: 18, hoi: 21 },
+    },
+  };
+
+  function scenario(name) {
+    const s = SCENARIOS[name] || SCENARIOS.base;
+    return { v: Object.assign({}, BASE, s.v), open: Object.assign({}, BASE_OPEN, s.open) };
+  }
+
+  /* ------------------------------------------------------------- helpers */
+  function teamsAt(v, t) {
+    const pts = [[1, v.t1], [6, v.t6], [12, v.t12], [24, v.t24], [60, v.t60]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [a, ya] = pts[i], [b, yb] = pts[i + 1];
+      if (t <= b) return Math.round(ya + (yb - ya) * (t - a) / (b - a));
+    }
+    return v.t60;
+  }
+  function telcoAt(v, t) {
+    if (!v.tOn || t < v.tStart) return 0;
+    const k = Math.min(1, (t - v.tStart + 1) / Math.max(1, v.tRamp));
+    return v.tVol * k;
+  }
+  function eligible(v, pop) { return pop * v.adult / 100 * v.momo / 100 * v.income / 100; }
+
+  /* --------------------------------------------------------------- engine */
+  // Each area tracks three channels; each channel tracks cohorts by age
+  // (joined this month, 1, 2, 3 months, older) so early leaving can differ.
+  function run(v, open, opts) {
+    opts = opts || {};
+    const keep = opts.keep !== false;
+    const areas = AREAS;
+    const A = areas.length, CH = 3; // 0 gatherings, 1 referrals, 2 telco
+    const chRate = [v.chG, v.chR, v.chT].map(c => Math.min(0.95, c / 100));
+    const chEarly = chRate.map(c => Math.min(0.95, c * v.early));
+    const caps = areas.map(a => eligible(v, a.pop) * v.maxPen / 100);
+    // state[a][c] = [y0, y1, y2, y3, old]
+    const S = areas.map(() => [0, 0, 0].map(() => [0, 0, 0, 0, 0]));
+    const avgPrice = (1 - v.hhShare / 100) * v.price + v.hhShare / 100 * v.hhPrice;
+    const net = avgPrice / v.fx / (1 + v.vat / 100) * (1 - v.momoFee / 100 - v.failed / 100);
+    const livesPerAcct = (1 - v.hhShare / 100) + v.hhShare / 100 * v.hhLives;
+    const tripsPerAcctYr = ((1 - v.hhShare / 100) * v.uAdult + v.hhShare / 100 * (v.uAdult + (v.hhLives - 1) * v.uDep)) / 1000;
+    const R = keep ? [] : null;
+    let cum = 0, low = 0, carry = 0, be = null, prevTotal = 0, peakNeedMonth = 0;
+    let totals = { rev: 0 };
+    const accts = new Array(A).fill(0);
+
+    for (let t = 1; t <= T; t++) {
+      // 1. age existing cohorts
+      for (let a = 0; a < A; a++) for (let c = 0; c < CH; c++) {
+        const s = S[a][c];
+        const old = (s[3] + s[4]) * (1 - chRate[c]);
+        s[3] = s[2] * (1 - chEarly[c]);
+        s[2] = s[1] * (1 - chEarly[c]);
+        s[1] = s[0] * (1 - chEarly[c]);
+        s[4] = old; s[0] = 0;
+      }
+      for (let a = 0; a < A; a++) { let m = 0; for (let c = 0; c < CH; c++) for (let k = 0; k < 5; k++) m += S[a][c][k]; accts[a] = m; }
+      // 2. gross sign-ups by channel
+      const teams = teamsAt(v, t);
+      const gGross = teams * v.gpw * 52 / 12 * v.attend * v.conv / 100;
+      const rGross = prevTotal * v.refRate / 100;
+      const tGross = telcoAt(v, t);
+      const gross = [gGross, rGross, tGross];
+      // 3. allocate to open areas by remaining headroom
+      let capOpen = 0; const head = new Array(A).fill(0); let openCount = 0;
+      for (let a = 0; a < A; a++) {
+        const om = open[areas[a].id];
+        if (om && t >= om) { capOpen += caps[a]; head[a] = Math.max(0, caps[a] - accts[a]); openCount++; }
+      }
+      const newBy = [0, 0, 0];
+      for (let a = 0; a < A; a++) {
+        if (!head[a]) continue;
+        const share = head[a] / capOpen;
+        for (let c = 0; c < CH; c++) { const n = gross[c] * share; S[a][c][0] += n; newBy[c] += n; }
+      }
+      // 4. members after joining
+      const acctCh = [0, 0, 0];
+      let total = 0;
+      for (let a = 0; a < A; a++) { let m = 0; for (let c = 0; c < CH; c++) { const x = S[a][c].reduce((p, q) => p + q, 0); acctCh[c] += x; m += x; } accts[a] = m; total += m; }
+      const lives = total * livesPerAcct;
+      // 5. revenue
+      const rev = (acctCh[0] + acctCh[1]) * net + acctCh[2] * net * (1 - v.tShare / 100);
+      // 6. trips and ambulances by area
+      let trips = 0, tripCost = 0, amb = 0, retain = 0;
+      for (let a = 0; a < A; a++) {
+        const om = open[areas[a].id];
+        if (!om || t < om) continue;
+        const tr = accts[a] * tripsPerAcctYr / 12;
+        trips += tr;
+        const tripShs = v['trip_' + areas[a].id] !== undefined ? v['trip_' + areas[a].id] : areas[a].trip;
+        const tripUSD = tripShs * v.tripMult / v.fx;
+        tripCost += tr * tripUSD * (1 + v.co / 100 * v.coc / 100);
+        const cpdA = tr * (1 + v.co / 100) * 12 / 365;
+        const n = Math.max(areas[a].minAmb, Math.ceil(cpdA / v.tpa));
+        amb += n; retain += n * v.retainer;
+      }
+      const calls = trips * (1 + v.co / 100);
+      const cpd = calls * 12 / 365;
+      const seats = Math.max(1, Math.ceil(cpd / v.seat));
+      const disp = seats * v.dps, clin = seats * v.cps, sup = Math.max(1, Math.ceil(total / v.mps));
+      const coreC = v.core + v.coreStep * total / 100000;
+      const team = coreC + disp * v.dSal + clin * v.cSal + sup * v.sSal;
+      const techC = v.tech + v.techM * total;
+      let cityC = 0;
+      for (let a = 1; a < A; a++) {
+        const om = open[areas[a].id];
+        if (!om) continue;
+        if (t === om) cityC += v.cityLaunch;
+        if (t >= om) cityC += v.cityOps;
+      }
+      const fieldC = teams * v.teamCost + teams * v.gpw * 52 / 12 * v.gCost;
+      const acqC = fieldC + newBy[1] * v.refCost + newBy[2] * v.tCac;
+      const pre = rev - tripCost - retain - team - techC - v.ovh - cityC - acqC;
+      let tx = 0;
+      if (pre > 0) { const tb = Math.max(0, pre - carry); tx = tb * v.tax / 100; }
+      carry = Math.max(0, carry - pre);
+      const p = pre - tx;
+      cum += p; if (cum < low) { low = cum; peakNeedMonth = t; }
+      if (be === null && t > 3 && pre > 0) be = t;
+      totals.rev += rev;
+      prevTotal = total;
+      if (keep) R.push({
+        t, teams, gross: gGross + rGross + tGross, newG: newBy[0], newR: newBy[1], newT: newBy[2],
+        accts: total, aG: acctCh[0], aR: acctCh[1], aT: acctCh[2], lives, open: openCount,
+        rev, trips, cpd, tripCost, retain, amb, seats, disp, clin, sup, team, techC, ovh: v.ovh, cityC, fieldC, acqC,
+        pre, tx, p, cum, cash: v.fund + cum, byArea: accts.slice(),
+      });
+    }
+    return { R, be, need: -low, needMonth: peakNeedMonth, cum, net, livesPerAcct, tripsPerAcctYr, caps };
+  }
+
+  /* --------------------------------------------------------------- market */
+  function market(v, open, res) {
+    const nat = v.natPop;
+    const payersNat = eligible(v, nat);
+    const livesNat = nat * v.momo / 100;
+    const inModel = AREAS.filter(a => open[a.id]);
+    const popSAM = inModel.reduce((s, a) => s + a.pop, 0);
+    const payersSAM = eligible(v, popSAM);
+    const livesSAM = popSAM * v.momo / 100;
+    const ceiling = payersSAM * v.maxPen / 100;
+    const last = res && res.R ? res.R[T - 1] : null;
+    return { nat, payersNat, livesNat, popSAM, payersSAM, livesSAM, ceiling, somAccts: last ? last.accts : null, somLives: last ? last.lives : null };
+  }
+
+  /* ---------------------------------------------------------- uncertainty */
+  // Seeded generator so a set of runs can be reproduced.
+  function rng(seed) {
+    let s = seed >>> 0 || 1;
+    return function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  }
+  function normal(r) { let u = 0, w = 0; while (u === 0) u = r(); while (w === 0) w = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); }
+  function ncdf(x) { // Abramowitz and Stegun 7.1.26
+    const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2);
+    return x >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+  }
+  function tri(a, b, c, u) {
+    if (c <= a) return b;
+    const f = (b - a) / (c - a);
+    return u < f ? a + Math.sqrt(u * (c - a) * (b - a)) : c - Math.sqrt((1 - u) * (c - a) * (c - b));
+  }
+  // Inputs drawn in the runs (decisions such as price, team plan, opening months stay fixed).
+  const UNCERTAIN = INPUTS.filter(r => r[3] !== r[4] && r[5] !== 'Decision').map(r => r[0]);
+  // Linked inputs: a stronger product shows up as both more sign-ups and fewer leavers.
+  // Gaussian copula with correlation rho between the shared "fit" factor and each linked input.
+  const LINKED = { conv: +1, tVol: +1, chG: -1, chR: -1, chT: -1, refRate: +1 };
+
+  function simulate(v, open, n, seed, rho) {
+    n = n || 1000; rho = rho === undefined ? 0.5 : rho;
+    const r = rng(seed || 20261214);
+    const telcoKeys = ['tRamp', 'tVol', 'tShare', 'tCac', 'chT'];
+    const keys = UNCERTAIN.filter(k => v.tOn || !telcoKeys.includes(k));
+    const lo = {}, hi = {};
+    INPUTS.forEach(x => { lo[x[0]] = Math.min(x[3], v[x[0]]); hi[x[0]] = Math.max(x[4], v[x[0]]); });
+    const draws = keys.map(() => new Float64Array(n));
+    const out = { be: new Float64Array(n), need: new Float64Array(n), a24: new Float64Array(n), a60: new Float64Array(n), cash: [] };
+    for (let i = 0; i < n; i++) {
+      const fit = normal(r);
+      const w = Object.assign({}, v);
+      keys.forEach((k, j) => {
+        let z = normal(r);
+        if (LINKED[k]) z = LINKED[k] * (rho * fit) + Math.sqrt(1 - rho * rho) * z;
+        const u = ncdf(z);
+        w[k] = tri(lo[k], v[k], hi[k], u);
+        draws[j][i] = w[k];
+      });
+      const s = run(w, open, { keep: true });
+      out.be[i] = s.be || 99; out.need[i] = s.need;
+      out.a24[i] = s.R[23].accts; out.a60[i] = s.R[T - 1].accts;
+      out.cash.push(s.R.map(x => x.cash));
+    }
+    out.keys = keys; out.draws = draws; out.n = n;
+    return out;
+  }
+  function quantile(arr, p) { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.floor(p * (a.length - 1))]; }
+  function ranks(a) { const idx = Array.from(a, (x, i) => i).sort((i, j) => a[i] - a[j]); const r = new Float64Array(a.length); idx.forEach((k, i) => { r[k] = i; }); return r; }
+  function spearman(x, y) {
+    const rx = ranks(x), ry = ranks(y), n = x.length; let mx = 0, my = 0;
+    for (let i = 0; i < n; i++) { mx += rx[i]; my += ry[i]; } mx /= n; my /= n;
+    let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < n; i++) { const dx = rx[i] - mx, dy = ry[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+    return sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0;
+  }
+  // Share of the spread in an outcome that each input accounts for (squared rank correlation, normalised).
+  function drivers(sim, outcome) {
+    const y = sim[outcome];
+    const rs = sim.keys.map((k, j) => ({ k, r: spearman(sim.draws[j], y) }));
+    const tot = rs.reduce((s, x) => s + x.r * x.r, 0) || 1;
+    return rs.map(x => ({ k: x.k, r: x.r, share: x.r * x.r / tot })).sort((a, b) => b.share - a.share);
+  }
+
+  /* ---------------------------------------------------------- verification */
+  function verify() {
+    const tests = [];
+    const ok = (name, pass, detail) => tests.push({ name, pass: !!pass, detail });
+    const b = scenario('base');
+    // 1 determinism
+    const r1 = run(b.v, b.open), r2 = run(b.v, b.open);
+    ok('The same inputs always give the same result', r1.cum === r2.cum && r1.be === r2.be);
+    // 2 conservation with no churn and no ceiling
+    {
+      const v = Object.assign({}, b.v, { chG: 0, chR: 0, chT: 0, maxPen: 100000, refRate: 0 });
+      const r = run(v, b.open); const joined = r.R.reduce((s, x) => s + x.newG + x.newR + x.newT, 0);
+      ok('With no leaving and no ceiling, members equal everyone who joined', Math.abs(joined - r.R[T - 1].accts) < 1e-6 * joined, `${Math.round(joined)} joined, ${Math.round(r.R[T - 1].accts)} members`);
+    }
+    // 3 ceiling respected
+    {
+      const v = Object.assign({}, b.v, { t1: 200, t6: 200, t12: 200, t24: 200, t60: 200, conv: 20 });
+      const r = run(v, b.open); let breach = 0;
+      r.R.forEach(x => x.byArea.forEach((m, a) => { if (m > r.caps[a] * 1.000001) breach++; }));
+      ok('No city ever has more members than its ceiling, even with 200 teams', breach === 0);
+    }
+    // 4 zero price means no revenue
+    {
+      const v = Object.assign({}, b.v, { price: 0, hhPrice: 0 });
+      const r = run(v, b.open); let rising = false; for (let i = 1; i < T; i++) if (r.R[i].cum > r.R[i - 1].cum + 1e-9) rising = true;
+      ok('At a price of zero, cash only ever falls', !rising);
+    }
+    // 5 monthly totals reconcile
+    {
+      const sumP = r1.R.reduce((s, x) => s + x.p, 0);
+      ok('Monthly results add up to the cumulative result', Math.abs(sumP - r1.cum) < 1e-6);
+    }
+    // 6 nothing happens in closed cities
+    {
+      const r = run(b.v, b.open); const idx = AREAS.findIndex(a => a.id === 'hoi');
+      ok('No members in a city before it opens', r.R.slice(0, b.open.hoi - 1).every(x => x.byArea[idx] === 0));
+    }
+    // 7 telco off means no telco members
+    ok('With the telco channel off, there are no telco members', r1.R.every(x => x.aT === 0));
+    // 8 monotonic in price (more price, more cash, all else equal)
+    {
+      const lo = run(Object.assign({}, b.v, { price: 3000 }), b.open).cum, hi = run(Object.assign({}, b.v, { price: 4500 }), b.open).cum;
+      ok('A higher price gives more cash when nothing else changes', hi > lo);
+    }
+    // 9 seeded runs reproduce
+    {
+      const a = simulate(b.v, b.open, 50, 7), c = simulate(b.v, b.open, 50, 7);
+      ok('The probabilistic runs reproduce exactly from the same seed', a.need.every((x, i) => x === c.need[i]));
+    }
+    return tests;
+  }
+
+  // External check: the telco channel alone, at Hospital Sente's reported pace.
+  function externalCheck() {
+    const v = Object.assign({}, BASE, { t1: 0, t6: 0, t12: 0, t24: 0, t60: 0, refRate: 0, tOn: 1, tStart: 1, tRamp: 1, tVol: 92500, maxPen: 100, price: 1000, hhShare: 0 });
+    const open = { gk: 1, jin: 1, mba: 1, mas: 1, mbl: 1, aru: 1, gul: 1, hoi: 1 };
+    const r = run(v, open);
+    const joined4 = r.R.slice(0, 4).reduce((s, x) => s + x.newT, 0);
+    return { joined4, members4: r.R[3].accts };
+  }
+
+  return { T, AREAS, INPUTS, BASE, BASE_OPEN, SCENARIOS, scenario, run, market, simulate, quantile, drivers, verify, externalCheck, teamsAt, telcoAt, eligible, UNCERTAIN };
+});

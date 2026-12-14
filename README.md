@@ -1,0 +1,44 @@
+# Sauti membership model and simulations
+
+A five-year financial model of a prepaid ambulance membership in Uganda, paid through mobile money and run by Sauti Dispatch Limited.
+
+**Open the model:** https://hillary-arch.github.io/sauti-membership-model-and-simulations-/
+
+## What it does
+
+Members pay a small monthly fee for an individual or household plan. When an emergency happens, Sauti triages the call and sends a contracted ambulance to the nearest capable hospital. The model follows that business month by month for 60 months and answers three questions: when does it cover its costs, how much money does it need first, and how likely is that across the uncertainty in our assumptions.
+
+- **Market funnel** from the 2024 census down to the cities served (TAM, SAM, ceiling, SOM).
+- **City rollout** starting with greater Kampala (Kampala, Wakiso, Mukono), then cities ranked by population and ambulance availability.
+- **Three channels**: community gatherings, referrals and an optional mobile money operator channel.
+- **Household plan** covering dependants, with their own ambulance use.
+- **A thousand probabilistic runs** with correlated inputs, a cash fan chart and the inputs that drive the spread.
+- **Conservative, base and aggressive cases**, each shareable as a link that carries every change.
+- **Excel export** of whatever case is on screen.
+
+Every input carries its value, the range used in the runs, an evidence grade and a source.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `src/engine.js` | The model: inputs, cohort engine, market funnel, probabilistic runs, verification checks. No DOM, runs in Node or the browser. |
+| `src/page.js` | The page: tables, charts, scenario links, Excel export. |
+| `index.html` | Layout, text and sources. |
+| `tests/verify.js` | Runs the verification checks and prints the three cases. |
+
+## Check it yourself
+
+```
+node tests/verify.js
+```
+
+The checks confirm that the model is deterministic, that members add up to everyone who joined when nobody leaves, that no city exceeds its ceiling, that a zero price only loses money, that monthly results reconcile to the total, that closed cities have no members, and that the probabilistic runs reproduce from the same seed.
+
+## Method and validation
+
+The approach follows the ISPOR-SMDM good practice for model transparency and validation (Eddy et al., Value in Health 2012). Verification and an external check against a published Ugandan mobile money health product are included. Face validity by an ambulance operator and investors, and calibration against the Kampala pre-sale, are scheduled and will be recorded on the page.
+
+The model is a tool for reasoning about the next five years under stated assumptions. It is not a forecast.
+
+© 2026 Sauti Dispatch Limited.

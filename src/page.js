@@ -1,0 +1,287 @@
+/* Sauti membership model: page. Reads and writes the DOM, calls the engine. */
+(function () {
+  'use strict';
+  const M = window.SautiModel;
+  const $ = id => document.getElementById(id);
+  const PUBLIC_URL = 'https://hillary-arch.github.io/sauti-membership-model-and-simulations-/';
+  const T = M.T;
+
+  /* ------------------------------------------------------------ state */
+  let SC = 'base';
+  let V = {}, OPEN = {};
+  function load(name) { SC = name; const s = M.scenario(name); V = s.v; OPEN = s.open; }
+  load('base');
+
+  // scenario link: #c=<base64 of {s, v, o}> holding only what differs from the named case
+  function encode() {
+    const ref = M.scenario(SC), dv = {}, dov = {};
+    Object.keys(V).forEach(k => { if (V[k] !== ref.v[k]) dv[k] = V[k]; });
+    Object.keys(OPEN).forEach(k => { if (OPEN[k] !== ref.open[k]) dov[k] = OPEN[k]; });
+    const json = JSON.stringify({ s: SC, v: dv, o: dov });
+    return btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '');
+  }
+  function decode(h) {
+    try {
+      const m = /c=([A-Za-z0-9+/_-]+)/.exec(h || ''); if (!m) return false;
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+      if (!o || !M.SCENARIOS[o.s]) return false;
+      load(o.s);
+      const num = x => typeof x === 'number' && isFinite(x);
+      Object.keys(o.v || {}).forEach(k => { if (k in V || /^trip_/.test(k)) { if (num(o.v[k])) V[k] = o.v[k]; } });
+      Object.keys(o.o || {}).forEach(k => { if (k in OPEN && num(o.o[k])) OPEN[k] = o.o[k]; });
+      return true;
+    } catch (e) { return false; }
+  }
+  decode(location.hash);
+
+  /* ------------------------------------------------------------ format */
+  const usd = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 1e6 ? s + '$' + (a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? s + '$' + Math.round(a / 1e3) + 'k' : a >= 1e3 ? s + '$' + (a / 1e3).toFixed(1) + 'k' : s + '$' + Math.round(a); };
+  const int = n => Math.round(n).toLocaleString('en-US');
+  const rnd = n => { const a = Math.abs(n), r = a >= 1e5 ? Math.round(n / 1e4) * 1e4 : a >= 1e4 ? Math.round(n / 1e3) * 1e3 : Math.round(n / 100) * 100; return r.toLocaleString('en-US'); };
+  const big = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + ' million' : rnd(n);
+  const kf = v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : String(Math.round(v));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LABEL = {}; M.INPUTS.forEach(r => { LABEL[r[0]] = r[1]; });
+  const LO = {}, HI = {}; M.INPUTS.forEach(r => { LO[r[0]] = r[3]; HI[r[0]] = r[4]; });
+  const month = b => b ? 'month ' + b : 'no month within the five years';
+
+  /* ------------------------------------------------------ assumptions table */
+  const gradeTag = g => `<span class="gr ${g === 'Quoted' || g === 'Decision' ? 'q' : g === 'Estimate' ? 'e' : ''}">${g}</span>`;
+  const rangeTxt = (lo, hi) => lo === hi ? '<span class="note">held fixed</span>' : (Math.abs(lo) >= 100 ? int(lo) + ' to ' + int(hi) : lo + ' to ' + hi);
+  (function buildAss() {
+    let h = '<thead><tr><th>Input</th><th>Value</th><th>Range in the runs</th><th>Evidence</th></tr></thead><tbody>', g = '';
+    M.INPUTS.forEach(([k, l, b, lo, hi, gr, s, st, grp]) => {
+      if (grp !== g) { g = grp; h += `<tr class="grp"><td colspan="4">${grp}</td></tr>`; }
+      h += `<tr><td>${l}</td><td><input data-a="${k}" type="number" step="${st}" inputmode="decimal" aria-label="${esc(l)}"></td><td>${rangeTxt(lo, hi)}</td><td>${gradeTag(gr)}${s ? ` <a class="note" href="#${s}">source ${s.slice(1)}</a>` : ''}</td></tr>`;
+    });
+    $('ass').innerHTML = h + '</tbody>';
+  })();
+
+  function sync() {
+    document.querySelectorAll('[data-a]').forEach(el => { if (document.activeElement !== el) el.value = V[el.dataset.a]; });
+    document.querySelectorAll('.inl[data-k]').forEach(el => { if (document.activeElement !== el) { const x = V[el.dataset.k]; el.value = Math.abs(x) >= 1000 ? int(x) : x; } });
+    document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === SC)));
+  }
+
+  /* ------------------------------------------------------------ charts */
+  function frame(svg, H, mn, mx, fmt, L) {
+    const raw = ((mx - mn) || 1) / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= raw);
+    mn = Math.floor(mn / st) * st; mx = Math.ceil(mx / st) * st; const n = Math.round((mx - mn) / st);
+    const W = svg.clientWidth || 640, Tp = 10, B = 24, y = v => Tp + (H - Tp - B) * (1 - (v - mn) / ((mx - mn) || 1)), x = i => L + (W - L - 8) * i / (T - 1);
+    let s = ''; for (let i = 0; i <= n; i++) { const v = mn + st * i; s += `<line x1="${L}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+    [12, 24, 36, 48, 60].forEach(m => s += `<text x="${x(m - 1)}" y="${H - 6}" text-anchor="end">month ${m}</text>`);
+    return { s, x, y };
+  }
+  let FAN = null, RES = null;
+  function drawFan() {
+    if (!FAN) return; const { p10, p50, p90 } = FAN;
+    let { s, x, y } = frame($('fan'), 250, Math.min(0, ...p10), Math.max(...p90), usd, 60);
+    s += `<polygon fill="var(--s3)" points="${p90.map((v, i) => x(i) + ',' + y(v)).join(' ')} ${p10.map((v, i) => x(i) + ',' + y(v)).reverse().join(' ')}"/>`;
+    s += `<line x1="${x(0)}" x2="${x(T - 1)}" y1="${y(0)}" y2="${y(0)}" stroke="var(--acc)"/>`;
+    s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${p50.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`;
+    $('fan').innerHTML = s;
+  }
+  function drawMem() {
+    if (!RES) return; const R = RES.R, mx = Math.max(...R.map(d => Math.max(d.lives, d.accts))) * 1.05 || 1;
+    let { s, x, y } = frame($('mem'), 240, 0, mx, kf, 52);
+    const layers = [['aG', 'var(--s1)'], ['aR', 'var(--s2)'], ['aT', 'var(--s3)']];
+    const base = R.map(() => 0);
+    layers.forEach(([k, col]) => {
+      const top = R.map((d, i) => base[i] + d[k]);
+      s += `<polygon fill="${col}" points="${top.map((v, i) => x(i) + ',' + y(v)).join(' ')} ${base.map((v, i) => x(i) + ',' + y(v)).reverse().join(' ')}"/>`;
+      top.forEach((v, i) => { base[i] = v; });
+    });
+    s += `<polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="5 4" points="${R.map((d, i) => x(i) + ',' + y(d.lives)).join(' ')}"/>`;
+    $('mem').innerHTML = s;
+  }
+
+  /* --------------------------------------------------------- sections */
+  function funnel(res) {
+    const mk = M.market(V, OPEN, res), avgNet = res.net, lpa = res.livesPerAcct;
+    const rev = a => usd(a * avgNet * 12);
+    const R = res.R;
+    const rows = [
+      ['Uganda, 2024 census', '', big(mk.nat), ''],
+      ['TAM: adults with mobile money and income to spend, nationwide', big(mk.payersNat), big(mk.payersNat * lpa), rev(mk.payersNat)],
+      ['SAM: the same in the cities this case opens', big(mk.payersSAM), big(mk.payersSAM * lpa), rev(mk.payersSAM)],
+      [`Ceiling: the ${V.maxPen}% of them who would ever join`, big(mk.ceiling), big(mk.ceiling * lpa), rev(mk.ceiling)],
+      ['SOM: won by month 24', rnd(R[23].accts), rnd(R[23].lives), rev(R[23].accts)],
+      ['SOM: won by month 60', rnd(R[T - 1].accts), rnd(R[T - 1].lives), rev(R[T - 1].accts)],
+    ];
+    $('funnel').innerHTML = '<thead><tr><th></th><th>Paying adults</th><th>People covered</th><th>Revenue a year</th></tr></thead><tbody>' +
+      rows.map((r, i) => `<tr${i === 0 ? '' : ''}><td style="white-space:normal">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') + '</tbody>';
+  }
+  function cities(res) {
+    const last = res.R[T - 1];
+    const scored = M.AREAS.map((a, i) => ({ a, i, score: a.id === 'gk' ? Infinity : a.pop * a.avail }));
+    const order = scored.slice().sort((p, q) => q.score - p.score);
+    const rank = {}; order.forEach((o, i) => { rank[o.a.id] = i + 1; });
+    let h = '<thead><tr><th>City</th><th>Population</th><th>Ambulance availability</th><th>Score</th><th>Rank</th><th>Opens in month</th><th>Trip cost (Shs)</th><th>Accounts by month 60</th></tr></thead><tbody>';
+    order.forEach(({ a, i, score }) => {
+      const trip = V['trip_' + a.id] !== undefined ? V['trip_' + a.id] : a.trip;
+      h += `<tr><td style="white-space:normal">${a.name}</td><td>${int(a.pop)}</td><td>${a.avail.toFixed(1)}</td><td>${score === Infinity ? 'first' : int(score)}</td><td>${rank[a.id]}</td>
+        <td><input data-o="${a.id}" type="number" min="0" max="60" step="1" value="${OPEN[a.id] || 0}" aria-label="${esc(a.name)} opens in month"${a.id === 'gk' ? ' disabled' : ''}></td>
+        <td><input class="trip" data-t="${a.id}" type="number" step="5000" value="${trip}" aria-label="${esc(a.name)} trip cost"></td>
+        <td>${OPEN[a.id] ? rnd(last.byArea[i]) : '<span class="note">closed</span>'}</td></tr>`;
+    });
+    $('cities').innerHTML = h + '</tbody>';
+    $('cities').querySelectorAll('input[data-o]').forEach(el => el.addEventListener('change', () => { const n = Math.max(0, Math.min(60, Math.round(+el.value || 0))); OPEN[el.dataset.o] = n; refresh(); }));
+    $('cities').querySelectorAll('input[data-t]').forEach(el => el.addEventListener('change', () => { const n = +el.value; if (n > 0) { V['trip_' + el.dataset.t] = n; refresh(); } }));
+  }
+  function cacGather(v) { const g = v.gpw * 52 / 12; const n = g * v.attend * v.conv / 100; return n ? (v.teamCost + g * v.gCost) / n : Infinity; }
+  function engineText(res) {
+    const R = res.R, m = R[23];
+    const perTeam = V.gpw * 52 / 12 * V.attend * V.conv / 100;
+    let t = `By month 24 this case runs ${m.teams} field teams, each holding about ${V.gpw} gatherings a week before about ${V.attend} people, of whom ${V.conv}% sign up. One team therefore brings in about ${int(perTeam)} members a month, and counting its pay and the cost of each gathering every member it signs costs about $${cacGather(V).toFixed(2)}. Referrals from existing members add about ${int(m.newR)} a month at that point`;
+    t += V.tOn ? `, and the telco channel, live from month ${V.tStart} and at full volume ${V.tRamp} months later, adds about ${int(m.newT)} a month at about $${V.tCac.toFixed(2)} each, though the telco keeps ${V.tShare}% of what those members pay.` : `, while the telco channel is switched off in this case.`;
+    $('engineP').textContent = t;
+  }
+  const TOR_KEYS = () => M.UNCERTAIN.filter(k => V.tOn || !['tRamp', 'tVol', 'tShare', 'tCac', 'chT'].includes(k));
+  function tornado(res) {
+    const base = res.cum;
+    const rows = TOR_KEYS().map(k => {
+      const lo = M.run(Object.assign({}, V, { [k]: Math.min(LO[k], V[k]) }), OPEN, { keep: false }).cum;
+      const hi = M.run(Object.assign({}, V, { [k]: Math.max(HI[k], V[k]) }), OPEN, { keep: false }).cum;
+      return { k, lo, hi, sw: Math.abs(hi - lo) };
+    }).sort((a, b) => b.sw - a.sw).slice(0, 12);
+    const span = Math.max(...rows.map(r => Math.max(Math.abs(r.lo - base), Math.abs(r.hi - base)))) || 1, pos = v => 50 + 50 * (v - base) / span;
+    const seg = (p, c) => `<i class="${c}" style="left:${Math.min(50, p)}%;width:${Math.abs(p - 50)}%"></i>`;
+    $('torn').innerHTML = rows.map(r => `<div class="tr"><span>${esc(LABEL[r.k])}<br><span class="note">${LO[r.k]} to ${HI[r.k]}</span></span><div class="bar2">${seg(pos(r.lo), '')}${seg(pos(r.hi), 'hi')}<em></em></div><span>${usd(r.sw)}</span></div>`).join('');
+  }
+  function grid() {
+    const P = [2500, 3000, 3700, 4500, 5000, 6000], C = [3, 4, 5, 6, 7, 8];
+    let h = '<thead><tr><th>Churn a month</th>' + P.map(p => `<th>Shs ${int(p)}</th>`).join('') + '</tr></thead><tbody>';
+    C.forEach(c => {
+      h += `<tr><th>${c}%</th>` + P.map(p => {
+        const f = c / V.chG;
+        const w = Object.assign({}, V, { price: p, hhPrice: V.hhPrice * p / V.price, chG: c, chR: V.chR * f, chT: V.chT * f });
+        const b = M.run(w, OPEN, { keep: false }).be;
+        const cl = !b ? 'g4' : b <= 18 ? 'g1' : b <= 30 ? 'g2' : 'g3', cur = p === V.price && c === V.chG ? ' cur' : '';
+        return `<td class="${cl}${cur}">${b ? 'm' + b : ''}</td>`;
+      }).join('') + '</tr>';
+    });
+    $('grid').innerHTML = h + '</tbody>';
+  }
+  function ops(res) {
+    const pk = [6, 12, 24, 36, 48, 60].map(t => res.R[t - 1]);
+    const rows = [['Paying accounts', x => rnd(x.accts)], ['People covered', x => rnd(x.lives)], ['Cities open', x => x.open], ['Field teams', x => x.teams], ['Ambulance trips a month', x => int(x.trips)], ['Calls a day, with call-outs', x => x.cpd.toFixed(0)], ['Ambulances on contract', x => x.amb], ['Dispatchers, around the clock', x => x.disp], ['Triage clinicians', x => x.clin], ['Support agents', x => x.sup], ['Running costs a month', x => usd(x.team + x.techC + x.ovh + x.cityC + x.retain)]];
+    $('ops').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  }
+  function funding(res) {
+    const R = res.R, low = R.reduce((a, x) => x.cash < a.cash ? x : a, R[0]);
+    $('fundp').textContent = `Starting from $${int(V.fund)}, cash reaches its lowest point in month ${low.t} at ${usd(low.cash)}. ${low.cash >= 0 ? `This means the raise carries the company through its loss-making stretch with ${usd(low.cash)} to spare.` : `This leaves the company ${usd(-low.cash)} short at its low point, hence the need for more money, a slower opening of cities or a cheaper way of finding members.`} Grant funding for the Mukono public programme sits in separate accounts and is left out of these figures.`;
+    const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, a[11].accts, a[11].lives, S('rev'), S('tripCost') + S('retain'), S('acqC'), S('team'), S('techC') + S('ovh'), S('cityC'), S('tx'), S('p'), a[11].cash]; });
+    $('yr').innerHTML = '<thead><tr><th>Year</th><th>Accounts, year end</th><th>People covered</th><th>Revenue</th><th>Ambulances</th><th>Finding members</th><th>Team</th><th>Tech and overheads</th><th>Cities</th><th>Tax</th><th>Result</th><th>Cash, year end</th></tr></thead><tbody>' +
+      ys.map(y => `<tr><td>${y[0]}</td><td>${rnd(y[1])}</td><td>${rnd(y[2])}</td><td>${usd(y[3])}</td>${y.slice(4, 10).map(v => `<td>${v ? usd(-v) : '$0'}</td>`).join('')}<td>${usd(y[10])}</td><td>${usd(y[11])}</td></tr>`).join('') + '</tbody>';
+  }
+  function unit(res) {
+    const tripGK = (V.trip_gk !== undefined ? V.trip_gk : M.AREAS[0].trip) * V.tripMult / V.fx;
+    const cost = res.tripsPerAcctYr / 12 * tripGK * (1 + V.co / 100 * V.coc / 100);
+    const life = c => { const q = 1 - Math.min(0.95, c / 100 * V.early), rc = Math.min(0.95, c / 100); return 1 + q + q * q + q * q * q / rc; };
+    const ch = [
+      ['Gatherings', res.net, V.chG, cacGather(V)],
+      ['Referrals', res.net, V.chR, V.refCost],
+      ['Telco', res.net * (1 - V.tShare / 100), V.chT, V.tCac],
+    ];
+    const rows = [
+      ['Revenue per account per month', c => '$' + c[1].toFixed(2)],
+      ['Ambulance cost per account per month, Kampala', () => '$' + cost.toFixed(2)],
+      ['Margin per account per month', c => '$' + (c[1] - cost).toFixed(2)],
+      ['Average membership, months', c => life(c[2]).toFixed(0)],
+      ['Margin over a membership', c => '$' + ((c[1] - cost) * life(c[2])).toFixed(2)],
+      ['Cost to win an account', c => '$' + c[3].toFixed(2)],
+      ['Margin per $1 spent winning it', c => ((c[1] - cost) * life(c[2]) / c[3]).toFixed(1)],
+      ['Months to earn back that cost', c => (c[3] / (c[1] - cost)).toFixed(1)],
+    ];
+    $('unit').innerHTML = '<thead><tr><th></th>' + ch.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${ch.map(c => `<td>${f(c)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  }
+  const MONCOLS = [['Month', 't'], ['Cities open', 'open'], ['Field teams', 'teams'], ['New, gatherings', 'newG'], ['New, referrals', 'newR'], ['New, telco', 'newT'], ['Accounts', 'accts'], ['People covered', 'lives'], ['Revenue $', 'rev'], ['Ambulance trips $', 'tripCost'], ['Ambulance retainers $', 'retain'], ['Finding members $', 'acqC'], ['Team $', 'team'], ['Technology $', 'techC'], ['Overheads $', 'ovh'], ['Cities $', 'cityC'], ['Tax $', 'tx'], ['Result $', 'p'], ['Cash $', 'cash']];
+  function monthly(res) {
+    $('mon').innerHTML = '<thead><tr>' + MONCOLS.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>' + res.R.map(x => '<tr>' + MONCOLS.map(c => `<td>${int(x[c[1]])}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  }
+
+  /* ---------------------------------------------------------- runs */
+  let mcT = null, SIM = null;
+  function mc() {
+    const sim = M.simulate(V, OPEN, 1000, 20261214, 0.5); SIM = sim;
+    const q = (a, p) => M.quantile(a, p);
+    const p10 = [], p50 = [], p90 = [];
+    for (let t = 0; t < T; t++) { const col = sim.cash.map(c => c[t]); p10.push(q(col, .1)); p50.push(q(col, .5)); p90.push(q(col, .9)); }
+    FAN = { p10, p50, p90 }; drawFan();
+    const cov = Array.from(sim.need).filter(x => x <= V.fund).length / sim.n, in24 = Array.from(sim.be).filter(b => b <= 24).length / sim.n;
+    const bl = b => b >= 99 ? 'beyond month 60' : 'month ' + b, base = RES.be;
+    $('concl').innerHTML = `<div><b>${base ? 'Month ' + base : 'None in 60'}</b><span>is the first month in which membership income covers every cost of running the service in this case. Across a thousand runs with the uncertain inputs varied, four in every five land between ${bl(q(sim.be, .1))} and ${bl(q(sim.be, .9))}, and ${Math.round(in24 * 100)}% do so within two years.</span></div>
+      <div><b>${Math.round(cov * 100)}%</b><span>of runs reach that point on the $${int(V.fund)} being raised. The typical run needs about ${usd(q(sim.need, .5))}, and raising ${usd(q(sim.need, .8))} would cover four runs in five.</span></div>
+      <div><b>${kf(q(sim.a24, .5))}</b><span>paying accounts at month 24 in the typical run, with four in five between ${kf(q(sim.a24, .1))} and ${kf(q(sim.a24, .9))}. By month 60 the typical run holds ${kf(q(sim.a60, .5))}.</span></div>`;
+    $('mcnote').textContent = `A run here means the whole five-year model recalculated once, with each uncertain input drawn at random from within its range in the assumptions table. This is the ${M.SCENARIOS[SC].label.toLowerCase()} case${V.tOn ? ', telco channel included' : ''}.`;
+    const dv = M.drivers(sim, 'need').slice(0, 10), mx = dv[0] ? dv[0].share : 1;
+    $('drv').innerHTML = dv.map(d => `<div class="tr"><span>${esc(LABEL[d.k])}</span><div class="bar2 one"><i style="width:${d.share / mx * 100}%"></i></div><span>${Math.round(d.share * 100)}%</span></div>`).join('');
+  }
+
+  /* -------------------------------------------------------- refresh */
+  function refresh() {
+    sync();
+    RES = M.run(V, OPEN);
+    const R = RES.R;
+    $('o_be').textContent = month(RES.be);
+    $('o_need').textContent = 'about ' + usd(RES.need);
+    $('o_a24').textContent = 'about ' + rnd(R[23].accts); $('o_l24').textContent = 'about ' + rnd(R[23].lives);
+    $('o_a60').textContent = 'about ' + rnd(R[T - 1].accts); $('o_l60').textContent = 'about ' + rnd(R[T - 1].lives);
+    $('o_telco').textContent = V.tOn ? `The telco channel goes live in month ${V.tStart} and accounts for ${Math.round(R[23].aT / R[23].accts * 100)}% of accounts at month 24.` : '';
+    funnel(RES); cities(RES); engineText(RES); drawMem(); tornado(RES); grid(); ops(RES); funding(RES); unit(RES); monthly(RES);
+    try { history.replaceState(null, '', '#c=' + encode()); } catch (e) { /* framed view */ }
+    clearTimeout(mcT); $('mcnote').textContent = 'Running a thousand cases…'; mcT = setTimeout(mc, 150);
+  }
+
+  /* --------------------------------------------------------- events */
+  const num = s => parseFloat(String(s).replace(/,/g, ''));
+  document.querySelectorAll('[data-a]').forEach(el => el.addEventListener('change', () => { const n = num(el.value); if (!isNaN(n)) { V[el.dataset.a] = n; refresh(); } }));
+  document.querySelectorAll('.inl[data-k]').forEach(el => el.addEventListener('change', () => { const n = num(el.value); if (!isNaN(n)) { V[el.dataset.k] = n; refresh(); } }));
+  document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { load(b.dataset.s); refresh(); say(`${M.SCENARIOS[SC].label} case loaded.`); }));
+  function say(t) { $('msg').textContent = t; }
+  $('share').addEventListener('click', async () => {
+    const onPublic = /github\.io$/.test(location.hostname);
+    const url = (onPublic ? location.origin + location.pathname : PUBLIC_URL) + '#c=' + encode();
+    try { await navigator.clipboard.writeText(url); say('Link copied. Anyone who opens it sees exactly this case.'); }
+    catch (e) { say('Copy this link: ' + url); }
+  });
+
+  // Excel: values of the case on screen, built in the browser with SheetJS.
+  function loadXLSX() {
+    return new Promise((res, rej) => {
+      if (window.XLSX) return res(window.XLSX);
+      const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      s.onload = () => res(window.XLSX); s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  $('xlsx').addEventListener('click', async () => {
+    say('Preparing the Excel file…');
+    try {
+      const X = await loadXLSX(); const wb = X.utils.book_new(); const R = RES.R;
+      const sum = [['Sauti membership model', M.SCENARIOS[SC].label + ' case'], ['Link to this case', PUBLIC_URL + '#c=' + encode()], [],
+        ['First month covering all costs', RES.be || 'none in 60'], ['Cash needed before then ($)', Math.round(RES.need)], ['Accounts at month 24', Math.round(R[23].accts)], ['People covered at month 24', Math.round(R[23].lives)], ['Accounts at month 60', Math.round(R[T - 1].accts)], ['People covered at month 60', Math.round(R[T - 1].lives)]];
+      if (SIM) { const q = (a, p) => M.quantile(a, p); sum.push([], ['Thousand runs'], ['Runs where the raise is enough (%)', Math.round(Array.from(SIM.need).filter(x => x <= V.fund).length / SIM.n * 100)], ['Cash needed, typical run ($)', Math.round(q(SIM.need, .5))], ['Cash needed to cover four runs in five ($)', Math.round(q(SIM.need, .8))]); }
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(sum), 'Summary');
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['Group', 'Input', 'Value', 'Low', 'High', 'Evidence', 'Source']].concat(M.INPUTS.map(r => [r[8], r[1], V[r[0]], r[3], r[4], r[5], r[6] ? 'Source ' + r[6].slice(1) : '']))), 'Inputs');
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['City', 'Population', 'Ambulance availability', 'Opens in month', 'Trip cost (Shs)', 'Accounts at month 60']].concat(M.AREAS.map((a, i) => [a.name, a.pop, a.avail, OPEN[a.id] || 'closed', V['trip_' + a.id] !== undefined ? V['trip_' + a.id] : a.trip, Math.round(R[T - 1].byArea[i])]))), 'Cities');
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([MONCOLS.map(c => c[0])].concat(R.map(x => MONCOLS.map(c => Math.round(x[c[1]]))))), 'Monthly');
+      const data = X.write(wb, { bookType: 'xlsx', type: 'array' });
+      const name = `Sauti_membership_model_${SC}.xlsx`;
+      const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      let dl = null; try { dl = window.claude && await window.claude.use('downloads'); } catch (e) { dl = null; }
+      if (dl) { try { await dl.save({ filename: name, data: blob }); say(''); } catch (e) { say(e && e.code === 'declined' ? '' : 'The file could not be saved in this view.'); } return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); say('');
+    } catch (e) { say('The Excel file could not be built here. Try the public version of the page.'); }
+  });
+
+  /* ----------------------------------------------------- validation */
+  (function validation() {
+    const tests = M.verify();
+    $('vt').innerHTML = tests.map(t => `<li><b class="${t.pass ? 'p' : 'f'}">${t.pass ? 'Pass' : 'Fail'}</b> ${esc(t.name)}${t.detail ? ` <span class="note">(${esc(t.detail)})</span>` : ''}</li>`).join('');
+    const e = M.externalCheck();
+    $('ext').textContent = `Airtel's Hospital Sente, sold to Airtel Money customers at Shs 1,000 a month, reached 370,000 clients in four months (source 11). Given that channel alone at the same pace and price, the model counts ${rnd(e.joined4)} people joining in four months, of whom ${rnd(e.members4)} are still paying at the end of month 4 once the telco leaving rate applies. The match on sign-ups confirms the telco channel's mechanics. The gap between joined and paying is the point of tracking the two separately, since published figures for such schemes report sign-ups and rarely retention. No comparable figure exists yet for gatherings, which is what the pre-sale is for.`;
+  })();
+
+  const ro = new ResizeObserver(() => { drawFan(); drawMem(); }); ro.observe($('fan')); ro.observe($('mem'));
+  refresh();
+})();

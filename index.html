@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sauti membership model</title>
+<meta name="description" content="A 60-month model of a prepaid ambulance membership in Uganda, with a thousand probabilistic runs, a city rollout and graded evidence for every input.">
+<meta name="claude:search" content="A financial model for a prepaid ambulance membership sold by mobile money in Uganda, written as an analyst's report. Conservative, base and aggressive cases, a market funnel from national population to the cities served, a city rollout, gatherings, referral and telco channels, a household plan, a thousand random runs with the chance of success, the inputs that drive the spread, validation checks, graded sources, shareable scenario links and an Excel export.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151515);--ink:light-dark(#141414,#ebebeb);--mute:light-dark(#5f5f5f,#a3a3a3);--line:light-dark(#d6d6d6,#383838);--soft:light-dark(#f3f3f1,#1f1f1f);--acc:light-dark(#8c1d18,#ff8f85);--s1:light-dark(#141414,#ebebeb);--s2:light-dark(#8a8a8a,#8a8a8a);--s3:light-dark(#d9d9d9,#3a3a3a);--ok:light-dark(#1d6b2f,#7fd18f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:36px;line-height:1.1;font-weight:600;margin:0 0 8px}
+h2{font-size:23px;line-height:1.25;font-weight:600;margin:44px 0 10px;padding-top:14px;border-top:1px solid var(--ink)}
+h3{font:600 16px/1.3 "Source Sans 3",Arial,sans-serif;margin:20px 0 6px}
+p{margin:0 0 12px;max-width:70ch}a{color:inherit}
+table,figcaption,.note,button,input,select,.sans{font-family:"Source Sans 3",Arial,sans-serif}
+.note{font-size:14px;color:var(--mute);line-height:1.45}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;border-bottom:1px solid var(--ink)}th:first-child,td:first-child{text-align:left}
+tr.tot td{font-weight:600;border-bottom:1px solid var(--ink)}
+.out{font-weight:600}
+button{font-size:15px;padding:8px 14px;min-height:44px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.mast{border-bottom:3px double var(--ink);padding-bottom:14px}
+.kick{font:600 14px "Source Sans 3",Arial,sans-serif;color:var(--mute);margin-bottom:10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+.bar .sep{flex:1}
+.lnk{border:0;border-bottom:2px solid var(--acc);color:var(--acc);font-weight:600;padding:6px 0;background:none}
+.concl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;margin:20px 0 6px}
+.concl div{border-top:2px solid var(--ink);padding-top:8px}
+.concl b{display:block;font:600 30px/1.1 "Source Sans 3",Arial,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.concl span{font-size:16px;line-height:1.45}
+</style>
+<header class="mast">
+  <div class="kick">Sauti Dispatch Limited · Financial model · December 2026</div>
+  <h1>A prepaid ambulance membership for Uganda</h1>
+  <p>For roughly a dollar a month, paid through mobile money, a member buys the certainty that when the worst happens a trained dispatcher will pick up, triage the call and send a contracted ambulance to the nearest hospital that can handle the case. A household plan extends the same promise to the children, mothers and elderly parents who depend on that member. This model follows the business for five years, from greater Kampala out to the cities with enough people and enough ambulances to serve, and asks how likely it is to stand on its own feet and which of our assumptions carry the most weight.</p>
+  <div class="bar" role="group" aria-label="Case">
+    <button type="button" data-s="conservative" aria-pressed="false">Conservative</button>
+    <button type="button" data-s="base" aria-pressed="true">Base</button>
+    <button type="button" data-s="aggressive" aria-pressed="false">Aggressive</button>
+    <span class="sep"></span>
+    <button type="button" class="lnk" id="share">Copy link to this case</button>
+    <button type="button" class="lnk" id="xlsx">Download as Excel</button>
+  </div>
+  <p class="note" id="msg" aria-live="polite"></p>
+  <div class="concl" id="concl"></div>
+  <p class="note" id="mcnote">Running a thousand cases…</p>
+</header>
+
+<style>
+svg{width:100%;display:block}
+svg text{font:12px "Source Sans 3",Arial,sans-serif;fill:var(--mute)}
+figure{margin:10px 0 18px}figcaption{font-size:15px;font-weight:600;margin-bottom:4px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font:13px "Source Sans 3",Arial,sans-serif;color:var(--mute);margin-top:4px}
+.key i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}
+</style>
+<section>
+  <figure>
+    <figcaption>Cash in the bank month by month, starting from the raise</figcaption>
+    <svg id="fan" height="250" role="img" aria-label="Range of cash outcomes by month"></svg>
+    <p class="note">The dark line follows the typical run and the grey band holds four runs in every five. Wherever the band dips below the red line the company would need money it has not yet raised.</p>
+  </figure>
+</section>
+
+<style>
+.inl{font:inherit;font-weight:600;width:5.4em;padding:0 2px;border:0;border-bottom:2px solid var(--acc);background:transparent;color:var(--ink);text-align:center;font-variant-numeric:tabular-nums;min-height:32px}
+.lead{font-size:19px;line-height:1.75;max-width:64ch}
+</style>
+<section>
+  <h2>The case in brief</h2>
+  <p class="lead">At Shs <input class="inl" data-k="price" inputmode="numeric" aria-label="Individual plan per month"> a month for one adult and Shs <input class="inl" data-k="hhPrice" inputmode="numeric" aria-label="Household plan per month"> for a household, with field teams speaking to about <input class="inl" data-k="attend" inputmode="numeric" aria-label="People per gathering"> people a gathering of whom <input class="inl" data-k="conv" inputmode="decimal" aria-label="Sign-up rate">% sign up, and <input class="inl" data-k="chG" inputmode="decimal" aria-label="Monthly churn">% of members leaving each month, Sauti covers its monthly costs from <span class="out" id="o_be"></span>. Getting there consumes <span class="out" id="o_need"></span>. By month 24 the service carries <span class="out" id="o_a24"></span> paying accounts covering <span class="out" id="o_l24"></span> people, and by month 60 <span class="out" id="o_a60"></span> accounts covering <span class="out" id="o_l60"></span>. <span id="o_telco"></span></p>
+  <p class="note">Each underlined figure can be typed over and the whole page recalculates at once. Every other input sits in the assumptions table, with its range and the evidence behind it. A link copied from the top of the page carries every change you make.</p>
+</section>
+
+<style>
+.cities input{font:inherit;width:70px;padding:3px 6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right;min-height:34px}
+.cities input.trip{width:95px}
+</style>
+<section>
+  <h2>The market, from the whole country down to the members</h2>
+  <p>The membership is bought by adults who use mobile money and have something left over at the end of the month, and through the household plan it reaches the people who depend on them. The funnel below starts from the whole of Uganda, narrows to the cities where Sauti can actually deliver an ambulance and ends at the members the model expects to win, so a reader can see exactly where the market shrinks and on whose evidence.</p>
+  <div class="scroll"><table id="funnel"></table></div>
+  <p class="note">TAM is everyone in Uganda the service could reach in principle. SAM is the same people in the cities the model opens. SOM is what the model wins by month 60. The ceiling is the share of eligible adults we assume would ever join, set in the assumptions table.</p>
+
+  <h3>Where the service opens, and in what order</h3>
+  <p>Greater Kampala opens first, taken as the three districts that work as one city by day and by night, Kampala itself, Wakiso, where much of its workforce sleeps, and Mukono, where Sauti's public programme already runs. The other cities follow in order of a simple score, their population multiplied by how readily ambulances can be contracted there. Uganda counts 276 standard ambulances in the whole country (source 12), most of them in and around Kampala, hence a large city with few ambulances ranks below a smaller one that is better served. Opening months and trip costs can be changed in the table, and setting a month to 0 keeps that city closed.</p>
+  <div class="scroll"><table class="cities" id="cities"></table></div>
+</section>
+
+<section>
+  <h2>How members are found</h2>
+  <p id="engineP"></p>
+  <figure>
+    <figcaption>Paying accounts by channel, and people covered</figcaption>
+    <svg id="mem" height="240" role="img" aria-label="Paying accounts by channel and people covered by month"></svg>
+    <div class="key"><span><i style="background:var(--s1)"></i>Gatherings</span><span><i style="background:var(--s2)"></i>Referrals</span><span><i style="background:var(--s3)"></i>Telco</span><span><i style="border-top:2px dashed var(--acc);height:0;width:16px"></i>People covered</span></div>
+  </figure>
+  <p>Membership behaves like a bucket with a hole in it. New members pour in at the top every month and a share of existing members drains out at the bottom, thus the level stops rising once inflow and outflow meet. A second brake comes from the market itself, since each city can only hold so many members before the next sign-up becomes hard to find, and the model therefore lowers the sign-up rate in a city as it approaches its ceiling. Every curve on this page bends for these two reasons and no other.</p>
+</section>
+
+<style>
+.torn{font:14px "Source Sans 3",Arial,sans-serif;margin:8px 0}
+.tr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 80px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.bar2{position:relative;height:16px;background:var(--soft)}
+.bar2 i{position:absolute;top:0;bottom:0;background:var(--s2)}
+.bar2 i.hi{background:var(--s1)}
+.bar2 em{position:absolute;top:-3px;bottom:-3px;left:50%;border-left:1px solid var(--acc)}
+.bar2.one i{left:0;background:var(--s1)}
+.tr>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section>
+  <h2>Which assumptions carry the most weight?</h2>
+  <p>Two views answer this. The first comes from the thousand runs, where every uncertain input moves at once, and shows what share of the spread in the money needed each input accounts for. The second moves one input at a time from the bottom to the top of its range while everything else holds still. Where the two agree, the conclusion is safe.</p>
+  <h3>What drives the spread across the thousand runs</h3>
+  <div class="torn" id="drv"></div>
+  <p class="note">Share of the variation in cash needed, measured by squared rank correlation between each input and the result across the runs.</p>
+  <h3>One input at a time</h3>
+  <div class="torn" id="torn"></div>
+  <p class="note">Cash after five years with one input at the low end of its range (grey) and the high end (black). The red line marks the current case and the right-hand figure is the full swing.</p>
+</section>
+
+<style>
+.grid td{text-align:center;font-weight:600;min-width:64px}
+.g1{background:var(--s1);color:var(--bg)}.g2{background:var(--s2);color:#fff}.g3{background:var(--s3)}.g4{background:var(--bg);color:var(--mute)}
+.grid td.cur{outline:3px solid var(--acc);outline-offset:-3px}
+</style>
+<section>
+  <h2>How price and retention trade off</h2>
+  <p>Each cell gives the month in which the business first covers its costs at a given individual price and a given monthly churn, with every other input as it stands and the household price moving in proportion. Reading along a row or down a column shows how much room there is to cut the price or to tolerate members leaving.</p>
+  <div class="scroll"><table class="grid" id="grid"></table></div>
+  <p class="note">Black means within eighteen months, grey within thirty, light grey within five years. A blank cell means the business never gets there within the model.</p>
+</section>
+
+<section>
+  <h2>What it takes to run</h2>
+  <p>Dispatch is central and grows with calls, support grows with accounts and the ambulances belong to partners paid for the trips they run, with a retainer on each vehicle so that it is there when called. Each city carries its own minimum fleet and office from the month it opens, hence opening a city is a fixed cost that only its members can repay.</p>
+  <div class="scroll"><table id="ops"></table></div>
+</section>
+
+<section>
+  <h2>Funding</h2>
+  <p id="fundp"></p>
+  <div class="scroll"><table id="yr"></table></div>
+  <p class="note">Revenue is shown after VAT where it applies, mobile money fees, failed payments and the telco's share. Tax is corporate income tax, charged only once earlier losses have been used up.</p>
+</section>
+
+<section>
+  <h2>Unit economics by channel</h2>
+  <p>The channels do not earn the same. A gathering costs little per member but needs a team on the road every day, a referral costs almost nothing, and a telco sign-up is cheap to win but leaves sooner and gives up a share of every payment. The table compares a member won through each.</p>
+  <div class="scroll"><table id="unit"></table></div>
+</section>
+
+<style>
+.ass td{white-space:normal;vertical-align:top}.ass td:first-child{min-width:230px}
+.ass input{font:inherit;width:100px;padding:4px 6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right;min-height:36px;font-size:16px}
+.ass tr.grp td{font:600 15px "Source Serif 4",Georgia,serif;padding-top:16px;border-bottom:1px solid var(--ink)}
+.gr{font-size:12px;font-weight:600;padding:1px 6px;border:1px solid var(--line);white-space:nowrap}
+.gr.q{border-color:var(--ink)}.gr.e{color:var(--acc);border-color:var(--acc)}
+</style>
+<section>
+  <h2>Assumptions</h2>
+  <p>Every input appears here with its value, the range used in the thousand runs and the evidence behind it. <b>Quoted</b> marks a figure set by law or stated by a provider. <b>Published</b> marks a study or official report, often from a neighbouring market. <b>Estimate</b> marks our own planning figure, which the Kampala pre-sale and partner quotes will replace. <b>Decision</b> marks a choice the company makes, which the runs therefore hold fixed.</p>
+  <div class="scroll"><table class="ass" id="ass"></table></div>
+</section>
+
+<style>
+.vt li{margin-bottom:6px;font:15px/1.45 "Source Sans 3",Arial,sans-serif;list-style:none;margin-left:-22px}
+.vt b.p{color:var(--ok)}.vt b.f{color:var(--acc)}
+</style>
+<section>
+  <h2>Validation</h2>
+  <p>The model follows the good practice set out for decision models in health economics, which asks for four kinds of evidence that a model can be trusted (source 13). The first two are complete. The last two depend on people and data from Kampala and are scheduled.</p>
+  <h3>1. Verification: does the code do what we say?</h3>
+  <p class="note">These checks run in your browser every time the page opens.</p>
+  <ul class="vt" id="vt"></ul>
+  <h3>2. External validation: can it reproduce something real?</h3>
+  <p id="ext"></p>
+  <h3>3. Face validity: do people who know the ground believe it?</h3>
+  <p>The inputs and results will be reviewed by an ambulance operator, an investor with experience of a similar scheme in Kenya and Sauti's finance lead. Each objection and the change it led to will be recorded here.</p>
+  <h3>4. Calibration: does it match what actually happens?</h3>
+  <p>The Kampala pre-sale will run twenty to thirty gatherings of different kinds, a church, a mosque, a boda stage, a market and a hostel among them, and record attendance, sign-ups, cost and how many are still paying three months later. Those four numbers replace the estimates that the runs show matter most, and from launch the model's forecast is compared each quarter with actual members, trips and cash.</p>
+</section>
+
+<style>
+.src li{margin-bottom:8px;font-size:15px;line-height:1.5}
+details{margin-top:14px}summary{font:600 16px "Source Sans 3",Arial,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
+</style>
+<section>
+  <h2>Sources</h2>
+  <ol class="src">
+    <li id="s1">Trip cost. Kampala trip around Shs 150,000, Ministry of Health EMS commissioner: <a href="https://www.newvision.co.ug/news/1509978/ambulance-services-regulated-policy">New Vision</a>. Ministry running cost about Shs 196,000 per patient in Kampala, 2021: <a href="https://ugmirror.com/index.php/2021/07/14/setting-the-record-straight-health-ministry-responds-to-nbs-tv-story-on-ambulances/">Ministry statement</a>. Upcountry to Kampala about Shs 800,000: <a href="https://ugandaradionetwork.net/story/ambulance-drivers-laughing-to-the-bank-thanks-to-covid-19">Uganda Radio Network</a>.</li>
+    <li id="s2">Usage. Ghana's national service about 1.2 transports per 1,000 people a year: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11410463/">20-year review</a>. Australia 161 incidents per 1,000 people, 43% emergencies: <a href="https://pc.gov.au/ongoing/report-on-government-services/2023/health/ambulance-services">Productivity Commission</a>. Ethiopia, free birth transport, 24.9% of deliveries by ambulance: <a href="https://jogh.org/documents/issue201601/jogh-06-010410.htm">J Glob Health</a>.</li>
+    <li id="s3">Emergency mix. 5,383 road deaths and 18,444 serious injuries in 2025, half of the dead motorcyclists: <a href="https://observer.ug/news/crime-report-25-ugandans-die-daily-in-murders-road-crashes">Police report via The Observer</a>. About 162 obstetric emergencies a month reach Kawempe by ambulance: <a href="https://www.sciencedirect.com/science/article/pii/S2211419X23000319">Kawempe transfer study</a>. Postpartum haemorrhage in 9% of deliveries: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4832492/">Ononge et al.</a></li>
+    <li id="s4">Price. Kampala taxi drivers would pay mostly Shs 6,000 to 10,000 a month for full health insurance: <a href="https://pubmed.ncbi.nlm.nih.gov/31410075/">Kampala study</a>. Iganga and Mayuge informal workers about Shs 25,000 a year: <a href="https://www.medrxiv.org/content/10.1101/2024.07.24.24310952v1.full">medRxiv</a>. Seven African communities, median $2 a month: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10021733/">SevenCEWA</a>. Rescue.co Kenya about $32 a year: <a href="https://www.howwemadeitinafrica.com/p/building-kenya-s-uber-for-ambulances">How We Made It In Africa</a>. MTN MoMo Family Cover with Sanlam covers up to six people from Shs 500 a month: <a href="https://itweb.africa/article/mtn-momo-uganda-launches-mobile-insurance-platform/JN1gP7OAjjBqjL6m">ITWeb</a>.</li>
+    <li id="s5">Mobile money. MTN Uganda had 14.7 million active mobile money users at the end of 2025: <a href="https://www.mtn.co.ug/wp-content/uploads/sites/7/2026/03/MTN-Uganda-Limited-FY-2025-Results-Presentation.pdf">MTN results</a>. Airtel Money reaches about 8 million customers in Uganda: <a href="https://www.garoweonline.com/en/featured/business-n/bridging-the-insurance-gap-within-the-msme-sector-in-eac-region-key-in-driving-growth">Garowe Online on Turaco</a>.</li>
+    <li id="s6">Retention. Britam health microinsurance keeps 60 to 70% of members a year and Kenya's NHIF kept 41%: <a href="https://cenfri.org/wp-content/uploads/Britam-synthesis-note.pdf">Cenfri</a>.</li>
+    <li id="s7">VAT. Medical services are exempt: <a href="https://ura.go.ug/wp-content/uploads/2024/02/A-Guide-To-Taxation-of-Health-and-Medical-Sector-FY-2021-22.pdf">URA health sector guide</a>. Sauti will seek a URA private ruling.</li>
+    <li id="s8">Population. Wakiso 3.3 million, Kampala 1.8 million and Mukono 932,672 at the 2024 census, with half of Ugandans under eighteen: <a href="https://monitor.co.ug/uganda/news/national/2024-census-northern-districts-register-population-surge-4672464">Daily Monitor</a> and <a href="https://independent.co.ug/census-report-half-of-ugandas-population-is-under-18">The Independent</a>. City populations: <a href="https://www.citypopulation.de/en/uganda/admin">City Population, from UBOS</a> and <a href="https://www.ugstandard.com/ugandas-cities-ranked-by-population-kampala-mbarara-and-masaka-lead-the-way">UG Standard</a>. Average household size taken from the census at about 4.5.</li>
+    <li id="s9">Sign-up rates. Turaco, selling insurance through partners in Uganda, Kenya and Nigeria, reports 30 to 60% conversion on its own channels: <a href="https://www.garoweonline.com/en/featured/business-n/bridging-the-insurance-gap-within-the-msme-sector-in-eac-region-key-in-driving-growth">Garowe Online</a>. No published figure exists for gatherings, which is why the pre-sale measures it.</li>
+    <li id="s10">Collections. MTN MoMo Open API, collections and pre-approval: <a href="https://www.mtn.co.ug/helppersonal/mtn-open-api/">MTN Uganda</a> and <a href="https://momoapi.mtn.com/content/html_widgets/i5xpi.html">MoMo API documentation</a>. A collection fee of around 1% per transaction in Cameroon: <a href="https://momoapi.mtn.com/Cameroon_Collection_productDetails">MTN</a>.</li>
+    <li id="s11">Telco volumes. Airtel's Hospital Sente, with Prudential and Turaco, reached 370,000 clients in four months: <a href="https://allafrica.com/stories/202307180371.html">AllAfrica</a>. Tigo Ghana went from no paying insurance customers to 270,000 in a year: <a href="https://cgap.org/node/2226">CGAP</a>.</li>
+    <li id="s12">Ambulances. 276 standard ambulances nationally and about 178 that are not standard: <a href="https://monitor.co.ug/uganda/news/national/pay-or-die-the-dilemma-of-emergency-care-in-uganda-4807862">Daily Monitor</a>. Only 200 of 353 constituencies have an ambulance: <a href="https://www.monitor.co.ug/uganda/magazines/people-power/road-crashes-illuminate-medical-response-gaps-5662612">Daily Monitor</a>.</li>
+    <li id="s13">Method. Eddy DM et al. Model transparency and validation: a report of the ISPOR-SMDM Modeling Good Research Practices Task Force-7. Value in Health 2012. Husereau D et al. CHEERS 2022 reporting standard.</li>
+  </ol>
+
+  <h3>Method</h3>
+  <p class="note">The model runs month by month for sixty months. Members are followed in groups by the city they live in, the channel that brought them and how long they have been members, so that the early leaving of the first three months and the steady leaving after it can differ by channel. Gross sign-ups from each channel are shared among the open cities in proportion to the room left below each city's ceiling. Trips are counted per person covered, with dependants on the household plan using ambulances at their own rate, and each trip is costed at its city's price. Dispatch is central and staffed by seat, each seat answering thirty calls a day around the clock. In the thousand runs each uncertain input is drawn from a triangular distribution that peaks at its current value and reaches to the ends of its range. Because a strong product shows up both as more sign-ups and fewer leavers, the sign-up rate, telco volume, referral rate and the three leaving rates share a common factor with a correlation of 0.5, which makes good and bad outcomes cluster as they would in life. A thousand runs estimate a probability to within about three percentage points, which is precise enough for the decisions this model supports. The runs use a fixed seed so that anyone can reproduce them. The model is a tool for reasoning about the next five years under stated assumptions and is not a forecast. The code is open at <a href="https://github.com/Hillary-arch/sauti-membership-model">github.com/Hillary-arch/sauti-membership-model</a>.</p>
+
+  <details>
+    <summary>Monthly figures, 60 months</summary>
+    <div class="scroll"><table id="mon"></table></div>
+  </details>
+</section>
+
+</main>
+<script src="src/engine.js"></script>
+<script src="src/page.js"></script>
+</body>
+</html>
