@@ -3,7 +3,7 @@
   'use strict';
   const M = window.SautiModel;
   const $ = id => document.getElementById(id);
-  const PUBLIC_URL = 'https://hillary-arch.github.io/sauti-membership-model-and-simulations-/';
+  const PUBLIC_URL = 'https://hillary-arch.github.io/Sauti-membership-model-and-simulations-/';
   const T = M.T;
 
   /* ------------------------------------------------------------ state */

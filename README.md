@@ -2,7 +2,7 @@
 
 A five-year financial model of a prepaid ambulance membership in Uganda, paid through mobile money and run by Sauti Dispatch Limited.
 
-**Open the model:** https://hillary-arch.github.io/sauti-membership-model-and-simulations-/
+**Open the model:** https://hillary-arch.github.io/Sauti-membership-model-and-simulations-/
 
 ## What it does
 
