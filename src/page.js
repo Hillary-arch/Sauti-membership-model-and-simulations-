@@ -212,7 +212,7 @@
     txt += ` Grant funding for the Mukono public programme sits in separate accounts and is left out of these figures.`;
     $('fundp').textContent = txt;
     const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, a[11].accts, a[11].lives, S('rev'), S('tripCost') + S('retain'), S('acqC'), S('team'), S('techC') + S('ovh'), S('cityC'), S('tx'), S('p'), a[11].cash]; });
-    $('yr').innerHTML = '<thead><tr><th>Year</th><th>Accounts, year end</th><th>People covered</th><th>Revenue</th><th>Ambulances</th><th>Finding members</th><th>Team</th><th>Tech and overheads</th><th>Tier launches</th><th>Tax</th><th>Result</th><th>Cash, year end</th></tr></thead><tbody>' +
+    $('yr').innerHTML = '<thead><tr><th>Year</th><th>Accounts, year end</th><th>People covered</th><th>Revenue</th><th>Ambulances</th><th>Finding members</th><th>Team</th><th>Tech and overheads</th><th>Tier launches</th><th>Tax</th><th>Result after tax</th><th>Cash, year end</th></tr></thead><tbody>' +
       ys.map(y => `<tr><td>${y[0]}</td><td>${rnd(y[1])}</td><td>${rnd(y[2])}</td><td>${usd(y[3])}</td>${y.slice(4, 10).map(v => `<td>${v ? usd(-v) : '$0'}</td>`).join('')}<td>${usd(y[10])}</td><td>${usd(y[11])}</td></tr>`).join('') + '</tbody>';
   }
   function worth(res) {

@@ -59,7 +59,7 @@ for (const name of ['conservative', 'base', 'aggressive']) {
     ['Thousand runs: accounts at month 24, 10th / 50th / 90th', [q(sim.a24, .1), q(sim.a24, .5), q(sim.a24, .9)].map(rnd).join(' / ')],
   ]), '');
   const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, rnd(a[11].accts), rnd(a[11].lives), usd(S('rev')), usd(-(S('tripCost') + S('retain'))), usd(-S('acqC')), usd(-S('team')), usd(-(S('techC') + S('ovh') + S('cityC'))), usd(-S('tx')), usd(S('p')), usd(a[11].cash)]; });
-  out.push(table(['Year', 'Accounts', 'People covered', 'Revenue', 'Ambulances', 'Finding members', 'Team', 'Tech, overheads, tiers', 'Tax', 'Result', 'Cash'], ys), '');
+  out.push(table(['Year', 'Accounts', 'People covered', 'Revenue', 'Ambulances', 'Finding members', 'Team', 'Tech, overheads, tiers', 'Tax', 'Result after tax', 'Cash'], ys), '');
   const lowYr = ys.find(y => y[10].startsWith('−'));
   if (lowYr) out.push(`Cash is negative at the end of year ${lowYr[0]}: the pre-seed is used up before the follow-on round arrives in month ${sc.v.r2Month}, so the company needs bridge money or a cheaper first year. The figure is exact, not a formatting slip.`, '');
   out.push(`Monthly figures: [results/${name}_monthly.csv](results/${name}_monthly.csv)`, '');

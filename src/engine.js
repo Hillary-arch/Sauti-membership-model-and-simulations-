@@ -48,7 +48,7 @@
     ['fx', 'Exchange rate (Shs per $)', 3800, 3800, 3800, 'Published', '', 50, 'Product'],
     ['vat', 'VAT on membership (%)', 0, 0, 0, 'Quoted', 's7', 18, 'Product'],
     ['momoFee', 'Mobile money collection fee (%)', 2, 1, 3, 'Quoted', 's10', 0.5, 'Product'],
-    ['failed', 'Payments that fail in a month (%)', 6, 3, 12, 'Estimate', 's10', 1, 'Product'],
+    ['failed', 'Payments that fail in a month, retried while the member stays (%)', 6, 3, 12, 'Estimate', 's10', 1, 'Product'],
     // usage and trips
     ['uAdult', 'Trips per 1,000 paying adults a year, set well above recorded rates on purpose', 16, 8, 30, 'Estimate', 's2', 1, 'Usage'],
     ['uDep', 'Trips per 1,000 dependants a year (children, mothers, elderly)', 22, 10, 40, 'Estimate', 's3', 1, 'Usage'],
