@@ -159,6 +159,13 @@
     });
     $('grid').innerHTML = h + '</tbody>';
   }
+  function usageTable() {
+    const rows = [['Low', 1], ['Expected', V.useMult], ['Adverse selection', 2], ['Heavy', 2.5]];
+    $('usage').innerHTML = '<thead><tr><th>Use by members</th><th>Times the population rate</th><th>Trips a month at month 24</th><th>First month covering costs</th><th>Cash needed</th><th>Cash after five years</th></tr></thead><tbody>' + rows.map(([l, m]) => {
+      const r = M.run(Object.assign({}, V, { useMult: m }), OPEN);
+      return `<tr><td>${l}</td><td>${m.toFixed(1)}</td><td>${int(r.R[23].trips)}</td><td>${r.be ? 'Month ' + r.be : 'Not in 60 months'}</td><td>${usd(r.need)}</td><td>${usd(r.R[T - 1].cash)}</td></tr>`;
+    }).join('') + '</tbody>';
+  }
   function ops(res) {
     const pk = [6, 12, 24, 36, 48, 60].map(t => res.R[t - 1]);
     const rows = [['Paying accounts', x => rnd(x.accts)], ['People covered', x => rnd(x.lives)], ['Tiers open', x => x.open], ['Field teams, reinvestment included', x => x.teams], ['Ambulance trips a month', x => int(x.trips)], ['Calls a day, with call-outs', x => x.cpd.toFixed(0)], ['Ambulances needed at the busiest hour', x => Math.ceil(x.cpd / V.tpa * V.peak)], ['Share of the standard ambulances free at any moment', x => Math.round(Math.ceil(x.cpd / V.tpa * V.peak) / (V.ambUG * V.ambAvail / 100) * 100) + '%'], ['Dispatchers, around the clock', x => x.disp], ['Triage clinicians', x => x.clin], ['Support agents', x => x.sup], ['Running costs a month', x => usd(x.team + x.techC + x.ovh + x.cityC + x.retain)]];
@@ -251,7 +258,7 @@
     $('o_a24').textContent = 'about ' + rnd(R[23].accts); $('o_l24').textContent = 'about ' + rnd(R[23].lives);
     $('o_a60').textContent = 'about ' + rnd(R[T - 1].accts); $('o_l60').textContent = 'about ' + rnd(R[T - 1].lives);
     $('o_telco').textContent = V.tOn ? `The telco channel goes live in month ${V.tStart} and accounts for ${Math.round(R[23].aT / R[23].accts * 100)}% of accounts at month 24.` : '';
-    funnel(RES); cities(RES); engineText(RES); drawMem(); tornado(RES); grid(); ops(RES); funding(RES); worth(RES); unit(RES); monthly(RES);
+    funnel(RES); cities(RES); engineText(RES); drawMem(); tornado(RES); grid(); usageTable(); ops(RES); funding(RES); worth(RES); unit(RES); monthly(RES);
     try { history.replaceState(null, '', '#c=' + encode()); } catch (e) { /* framed view */ }
     clearTimeout(mcT); $('mcnote').textContent = 'Running a thousand cases…'; mcT = setTimeout(mc, 150);
   }

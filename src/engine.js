@@ -50,7 +50,7 @@
     // usage and trips
     ['uAdult', 'Trips per 1,000 paying adults a year', 16, 8, 30, 'Published', 's2', 1, 'Usage'],
     ['uDep', 'Trips per 1,000 dependants a year (children, mothers, elderly)', 22, 10, 40, 'Estimate', 's3', 1, 'Usage'],
-    ['useMult', 'Members call more than the general population (times)', 1.3, 1, 1.8, 'Estimate', 's2', 0.1, 'Usage'],
+    ['useMult', 'Members call more than the general population (times)', 1.3, 1, 2.5, 'Estimate', 's2', 0.1, 'Usage'],
     ['tripMult', 'Trip cost multiplier on the tier figures', 1, 0.75, 1.35, 'Published', 's1', 0.05, 'Usage'],
     ['co', 'Call-outs without transport (% of trips)', 20, 10, 30, 'Estimate', '', 1, 'Usage'],
     ['coc', 'Call-out cost (% of a trip)', 40, 30, 60, 'Estimate', '', 5, 'Usage'],
