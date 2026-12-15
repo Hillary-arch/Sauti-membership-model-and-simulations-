@@ -161,7 +161,7 @@
   }
   function ops(res) {
     const pk = [6, 12, 24, 36, 48, 60].map(t => res.R[t - 1]);
-    const rows = [['Paying accounts', x => rnd(x.accts)], ['People covered', x => rnd(x.lives)], ['Tiers open', x => x.open], ['Field teams, reinvestment included', x => x.teams], ['Ambulance trips a month', x => int(x.trips)], ['Calls a day, with call-outs', x => x.cpd.toFixed(0)], ['Ambulances kept busy, and share of Uganda\'s fleet', x => { const n = Math.ceil(x.cpd / V.tpa); return n + ' (' + Math.round(n / V.ambUG * 100) + '%)'; }], ['Dispatchers, around the clock', x => x.disp], ['Triage clinicians', x => x.clin], ['Support agents', x => x.sup], ['Running costs a month', x => usd(x.team + x.techC + x.ovh + x.cityC + x.retain)]];
+    const rows = [['Paying accounts', x => rnd(x.accts)], ['People covered', x => rnd(x.lives)], ['Tiers open', x => x.open], ['Field teams, reinvestment included', x => x.teams], ['Ambulance trips a month', x => int(x.trips)], ['Calls a day, with call-outs', x => x.cpd.toFixed(0)], ['Ambulances needed at the busiest hour', x => Math.ceil(x.cpd / V.tpa * V.peak)], ['Share of the standard ambulances free at any moment', x => Math.round(Math.ceil(x.cpd / V.tpa * V.peak) / (V.ambUG * V.ambAvail / 100) * 100) + '%'], ['Dispatchers, around the clock', x => x.disp], ['Triage clinicians', x => x.clin], ['Support agents', x => x.sup], ['Running costs a month', x => usd(x.team + x.techC + x.ovh + x.cityC + x.retain)]];
     $('ops').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
   function funding(res) {
