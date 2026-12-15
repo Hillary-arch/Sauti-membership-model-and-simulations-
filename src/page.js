@@ -205,7 +205,7 @@
     $('worth').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
   function unit(res) {
-    const tripGK = (V.trip_tier1 !== undefined ? V.trip_tier1 : M.AREAS[0].trip) * V.tripMult / V.fx;
+    const tripGK = (V.trip_tier1 !== undefined ? V.trip_tier1 : M.AREAS[0].trip) * V.tripMult / V.fx * (1 + V.night / 100 * V.nightX / 100) * (1 + V.xfer / 100 * (V.xferX - 1));
     const cost = res.tripsPerAcctYr / 12 * tripGK * (1 + V.co / 100 * V.coc / 100);
     const life = c => { const q = 1 - Math.min(0.95, c / 100 * V.early), rc = Math.min(0.95, c / 100); return 1 + q + q * q + q * q * q / rc; };
     const ch = [

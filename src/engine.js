@@ -52,6 +52,10 @@
     ['uDep', 'Trips per 1,000 dependants a year (children, mothers, elderly)', 22, 10, 40, 'Estimate', 's3', 1, 'Usage'],
     ['useMult', 'Members call more than the general population (times)', 1.3, 1, 2.5, 'Estimate', 's2', 0.1, 'Usage'],
     ['tripMult', 'Trip cost multiplier on the tier figures', 1, 0.75, 1.35, 'Published', 's1', 0.05, 'Usage'],
+    ['night', 'Trips at night or weekends (%)', 45, 35, 55, 'Estimate', '', 5, 'Usage'],
+    ['nightX', 'Night and weekend surcharge (%)', 20, 0, 40, 'Estimate', '', 5, 'Usage'],
+    ['xfer', 'Trips that become long transfers to a higher-level hospital (%)', 5, 2, 10, 'Estimate', 's1', 1, 'Usage'],
+    ['xferX', 'Cost of a long transfer, times a normal trip', 4, 3, 6, 'Published', 's1', 0.5, 'Usage'],
     ['co', 'Call-outs without transport (% of trips)', 20, 10, 30, 'Estimate', '', 1, 'Usage'],
     ['coc', 'Call-out cost (% of a trip)', 40, 30, 60, 'Estimate', '', 5, 'Usage'],
     ['ambUG', 'Standard ambulances in Uganda that could be contracted', 276, 276, 276, 'Published', 's12', 1, 'Usage'],
@@ -232,7 +236,8 @@
         const tr = accts[a] * tripsPerAcctYr / 12;
         trips += tr;
         const tripShs = v['trip_' + areas[a].id] !== undefined ? v['trip_' + areas[a].id] : areas[a].trip;
-        const tripUSD = tripShs * v.tripMult / v.fx;
+        // one average trip: base price, raised by night and weekend surcharges and by the share that become long transfers
+        const tripUSD = tripShs * v.tripMult / v.fx * (1 + v.night / 100 * v.nightX / 100) * (1 + v.xfer / 100 * (v.xferX - 1));
         tripCost += tr * tripUSD * (1 + v.co / 100 * v.coc / 100);
         const cpdA = tr * (1 + v.co / 100) * 12 / 365;
         const n = Math.max(areas[a].minAmb, Math.ceil(cpdA / v.tpa));
