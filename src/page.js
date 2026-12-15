@@ -118,7 +118,7 @@
       h += `<tr><td style="white-space:normal">${a.name}</td><td>${int(a.pop)}</td><td>${int(M.eligible(V, a.pop))}</td>
         <td><input data-o="${a.id}" type="number" min="0" max="60" step="1" value="${OPEN[a.id] || 0}" aria-label="${esc(a.name)} opens in month"${i === 0 ? ' disabled' : ''}></td>
         <td><input class="trip" data-t="${a.id}" type="number" step="5000" value="${trip}" aria-label="${esc(a.name)} trip cost"></td>
-        <td>${OPEN[a.id] ? rnd(last.byArea[i]) : '<span class="note">not opened</span>'}</td></tr>`;
+        <td>${res.opened[a.id] ? (res.opened[a.id] > (OPEN[a.id] || 0) ? `opened month ${res.opened[a.id]}, ` : '') + rnd(last.byArea[i]) : '<span class="note">not opened</span>'}</td></tr>`;
     });
     $('cities').innerHTML = h + '</tbody>';
     $('cities').querySelectorAll('input[data-o]').forEach(el => el.addEventListener('change', () => { const n = Math.max(0, Math.min(60, Math.round(+el.value || 0))); OPEN[el.dataset.o] = n; refresh(); }));

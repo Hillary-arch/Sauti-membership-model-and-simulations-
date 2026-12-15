@@ -101,6 +101,7 @@
     ['tech', 'Technology base per month ($)', 2000, 1500, 3000, 'Estimate', '', 100, 'Operations'],
     ['techM', 'Technology per account per month ($)', 0.004, 0.003, 0.006, 'Estimate', '', 0.001, 'Operations'],
     ['ovh', 'Office, legal, compliance, brand per month ($)', 4500, 3500, 6500, 'Estimate', '', 100, 'Operations'],
+    ['gate', 'A tier opens only once the tier before it has this many paying accounts', 20000, 20000, 20000, 'Decision', '', 5000, 'Operations'],
     ['cityLaunch', 'One-off cost of opening a tier: partner contracts, local launch ($)', 15000, 8000, 30000, 'Estimate', '', 1000, 'Operations'],
     ['cityOps', 'Partner and field coordinator per open tier, per month ($)', 800, 600, 1200, 'Estimate', '', 50, 'Operations'],
     // finance
@@ -183,7 +184,14 @@
     let totals = { rev: 0 };
     const accts = new Array(A).fill(0);
 
+    // a tier opens at its planned month, or later if the tier before it has not yet reached the readiness threshold
+    const planned = open; open = {}; areas.forEach(a => { open[a.id] = 0; });
     for (let t = 1; t <= T; t++) {
+      for (let a = 0; a < A; a++) {
+        const id = areas[a].id;
+        if (open[id] || !planned[id] || t < planned[id]) continue;
+        if (a === 0 || (open[areas[a - 1].id] && accts[a - 1] >= v.gate)) open[id] = t;
+      }
       // 1. age existing cohorts
       for (let a = 0; a < A; a++) for (let c = 0; c < CH; c++) {
         const s = S[a][c];
@@ -278,7 +286,7 @@
         pre, tx, p, cum, cash: raised(v, t) + cum, byArea: accts.slice(),
       });
     }
-    return { priceMult, R, be, need: -low, needMonth: peakNeedMonth, seedOut, lowRaised, cum, net, livesPerAcct, tripsPerAcctYr, caps };
+    return { opened: Object.assign({}, open), priceMult, R, be, need: -low, needMonth: peakNeedMonth, seedOut, lowRaised, cum, net, livesPerAcct, tripsPerAcctYr, caps };
   }
 
   /* --------------------------------------------------------------- market */
