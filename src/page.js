@@ -193,6 +193,7 @@
       [`Seed investors' share${V.r2On ? ', after the follow-on round' : ''}`, x => (stake(x) * 100).toFixed(1) + '%'],
       ['Value of that share', x => usd(val(x) * stake(x))],
       [`Multiple on the $${int(V.fund)} seed`, x => (val(x) * stake(x) / V.fund).toFixed(1) + '×'],
+      [`Against the ${usd(V.fund / (V.seedStake / 100))} valuation the seed price implies`, x => Math.round(val(x) / (V.fund / (V.seedStake / 100)) * 100) + '%'],
     ];
     $('worth').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
