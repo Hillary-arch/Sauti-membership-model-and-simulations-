@@ -431,7 +431,7 @@
     // all wallets in the country and run the telco channel alone with every tier open.
     const open = { tier1: 1, tier2: 1, tier3: 1, tier4: 1 };
     const wallets = AREAS.reduce((s, a) => s + a.pop, 0) * BASE.adult / 100 * BASE.momo / 100;
-    const v = Object.assign({}, BASE, { t1: 0, t6: 0, t12: 0, t24: 0, t60: 0, refRate: 0, reinv: 0, cityLaunch: 0, cityOps: 0, tOn: 1, tStart: 1, tRamp: 1, tRate: 92500 / wallets * 100, price: 1000, hhShare: 0, elas: 0 });
+    const v = Object.assign({}, BASE, { t1: 0, t6: 0, t12: 0, t24: 0, t60: 0, refRate: 0, reinv: 0, cityLaunch: 0, cityOps: 0, tOn: 1, tStart: 1, tRamp: 1, tRate: 92500 / wallets * 100, price: 1000, hhShare: 0, elas: 0, gate: 0, night: 0, xfer: 0 });
     const r = run(v, open);
     const joined4 = r.R.slice(0, 4).reduce((s, x) => s + x.newT, 0);
     return { joined4, members4: r.R[3].accts };
