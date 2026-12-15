@@ -305,8 +305,8 @@
 
   /* ---------------------------------------------------------- uncertainty */
   // Seeded generator so a set of runs can be reproduced.
-  function rng(pre-seed) {
-    let s = pre-seed >>> 0 || 1;
+  function rng(seed) {
+    let s = seed >>> 0 || 1;
     return function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   }
   function normal(r) { let u = 0, w = 0; while (u === 0) u = r(); while (w === 0) w = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); }
@@ -326,9 +326,9 @@
   // Gaussian copula with correlation rho between the shared "fit" factor and each linked input.
   const LINKED = { conv: +1, tRate: +1, chG: -1, chR: -1, chT: -1, refRate: +1 };
 
-  function simulate(v, open, n, pre-seed, rho) {
+  function simulate(v, open, n, seed, rho) {
     n = n || 1000; rho = rho === undefined ? 0.5 : rho;
-    const r = rng(pre-seed || 20261214);
+    const r = rng(seed || 20261214);
     const telcoKeys = ['tRamp', 'tRate', 'tShare', 'tCac', 'chT'];
     const keys = UNCERTAIN.filter(k => v.tOn || !telcoKeys.includes(k));
     const lo = {}, hi = {};
