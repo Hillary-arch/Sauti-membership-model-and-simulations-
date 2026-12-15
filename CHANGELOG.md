@@ -3,6 +3,9 @@
 How the Sauti membership model developed. Versions before 1.0 were built and reviewed outside this repository and are recorded here so that the full line of development is visible. From 1.0 onward each change has its own commit.
 
 ## 1.7 (15 December 2026)
+- Greater Kampala breakdown also shows utilization and cost per person covered.
+- Market funnel separates access (mobile money wallet), ability to pay and willingness to pay.
+- Results readable without running the page: RESULTS.md and monthly CSV files for each case, and the base-case figures written into the page itself.
 - Validation table: what each of the four tests has actually shown, with its status. Only verification is complete. The Hospital Sente comparison is labelled a consistency check, not external validation, because the telco rate was set from that same figure. Face validity started with one written review. Calibration awaits the Kampala pre-sale.
 
 ## 1.7 (15 December 2026)

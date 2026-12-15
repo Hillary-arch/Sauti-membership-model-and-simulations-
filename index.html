@@ -59,8 +59,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
     <button type="button" class="lnk" id="xlsx">Download as Excel</button>
   </div>
   <p class="note" id="msg" aria-live="polite"></p>
-  <div class="concl" id="concl"></div>
-  <p class="note" id="mcnote">Running a thousand cases…</p>
+  <div class="concl" id="concl"><div><b>Month 18</b><span>is the first month in which membership income covers every cost of running the service in the base case. Across a thousand runs, four in every five land between month 11 and month 24.</span></div><div><b>40%</b><span>of runs keep the $315,000 pre-seed going until the follow-on round in month 15. The typical run needs about $407k.</span></div><div><b>190,000</b><span>paying accounts at month 24 in the typical run.</span></div></div>
+  <p class="note" id="mcnote">Base case, pre-computed. Your browser recalculates every figure on load. All results are also in <a href="https://github.com/Hillary-arch/Sauti-membership-model-and-simulations-/blob/main/RESULTS.md">RESULTS.md</a>.</p>
 </header>
 
 <style>
@@ -84,7 +84,7 @@ figure{margin:10px 0 18px}figcaption{font-size:15px;font-weight:600;margin-botto
 </style>
 <section>
   <h2>The case in brief</h2>
-  <p class="lead">At Shs <input class="inl" data-k="price" inputmode="numeric" aria-label="Individual plan per month"> a month for one adult and Shs <input class="inl" data-k="hhPrice" inputmode="numeric" aria-label="Household plan per month"> for a household, with field teams speaking to about <input class="inl" data-k="attend" inputmode="numeric" aria-label="People per gathering"> people a gathering of whom <input class="inl" data-k="conv" inputmode="decimal" aria-label="Sign-up rate">% sign up, and <input class="inl" data-k="chG" inputmode="decimal" aria-label="Monthly churn">% of members leaving each month, Sauti covers its monthly costs from <span class="out" id="o_be"></span>. Getting there consumes <span class="out" id="o_need"></span>. By month 24 the service carries <span class="out" id="o_a24"></span> paying accounts covering <span class="out" id="o_l24"></span> people, and by month 60 <span class="out" id="o_a60"></span> accounts covering <span class="out" id="o_l60"></span>. <span id="o_telco"></span></p>
+  <p class="lead">At Shs <input class="inl" data-k="price" value="3,700" inputmode="numeric" aria-label="Individual plan per month"> a month for one adult and Shs <input class="inl" data-k="hhPrice" value="9,000" inputmode="numeric" aria-label="Household plan per month"> for a household, with field teams speaking to about <input class="inl" data-k="attend" value="200" inputmode="numeric" aria-label="People per gathering"> people a gathering of whom <input class="inl" data-k="conv" value="8" inputmode="decimal" aria-label="Sign-up rate">% sign up, and <input class="inl" data-k="chG" value="4.5" inputmode="decimal" aria-label="Monthly churn">% of members leaving each month, Sauti covers its monthly costs from <span class="out" id="o_be">month 18</span>. Getting there consumes <span class="out" id="o_need">about $300k</span>. By month 24 the service carries <span class="out" id="o_a24">about 200,000</span> paying accounts covering <span class="out" id="o_l24">about 350,000</span> people, and by month 60 <span class="out" id="o_a60">about 1,800,000</span> accounts covering <span class="out" id="o_l60">about 3,140,000</span>. <span id="o_telco"></span></p>
   <p class="note">Each underlined figure can be typed over and the whole page recalculates at once. Every other input sits in the assumptions table, with its range and the evidence behind it. A link copied from the top of the page carries every change you make.</p>
 </section>
 

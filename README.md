@@ -32,6 +32,8 @@ Every input carries its value, the range used in the runs, an evidence grade and
 | `src/page.js` | The page: tables, charts, scenario links, Excel export. |
 | `index.html` | Layout, text and sources. |
 | `tests/verify.js` | Runs the verification checks and prints the three cases. |
+| `scripts/snapshot.js` | Writes every result to `RESULTS.md` and `results/*.csv`, and the base-case figures into the page, so the outputs can be checked without a browser. |
+| `RESULTS.md` | The three cases, the thousand runs, yearly tables and the greater Kampala breakdown, as plain text. |
 | `CHANGELOG.md` | Every version of the model and what changed. |
 
 ## Check it yourself
