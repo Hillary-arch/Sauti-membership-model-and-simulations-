@@ -67,7 +67,8 @@ for (const name of ['conservative', 'base', 'aggressive']) {
       ['Revenue per account a month', ...pk.map(x => per(x, x.rev))],
       ['Ambulance cost per account', ...pk.map(x => per(x, x.tripCost + x.retain))],
       ['Finding members per account', ...pk.map(x => per(x, x.acqC))],
-      ['Margin per account', ...pk.map(x => per(x, x.pre))],
+      ['Contribution per account (revenue less ambulance trips and finding members)', ...pk.map(x => per(x, x.rev - x.tripCost - x.retain - x.acqC))],
+      ['Operating result per account (after every cost of the company)', ...pk.map(x => per(x, x.pre))],
       ['Ambulance cost per person covered', ...pk.map(x => '$' + ((x.tripCost + x.retain) / x.lives).toFixed(2))],
       ['Trips a year per 1,000 people covered', ...pk.map(x => (x.trips * 12 / x.lives * 1000).toFixed(1))],
     ]), '', `Greater Kampala alone covers its costs from ${k.be ? 'month ' + k.be : 'no month within five years'} and needs ${usd(k.need)} first.`, '');
