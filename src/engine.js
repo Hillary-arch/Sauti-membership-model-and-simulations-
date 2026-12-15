@@ -219,17 +219,20 @@
       const rGross = prevTotal * v.refRate / 100;
       const tGross = telcoAt(v, t, walletsOpen) * priceMult;
       const gross = [gGross, rGross, tGross];
-      // 3. allocate to open areas by remaining headroom
-      let capOpen = 0; const head = new Array(A).fill(0); let openCount = 0;
+      // 3. saturation and allocation. Deliberate: as members take up more of the eligible pool in the open tiers,
+      // the next sign-up gets harder to find, so gross sign-ups are scaled by the share of that pool still unsigned.
+      // What remains is then shared among the open tiers in proportion to each tier's remaining headroom.
+      let capOpen = 0, headOpen = 0; const head = new Array(A).fill(0); let openCount = 0;
       for (let a = 0; a < A; a++) {
         const om = open[areas[a].id];
-        if (om && t >= om) { capOpen += caps[a]; head[a] = Math.max(0, caps[a] - accts[a]); openCount++; }
+        if (om && t >= om) { capOpen += caps[a]; head[a] = Math.max(0, caps[a] - accts[a]); headOpen += head[a]; openCount++; }
       }
+      const saturation = capOpen ? headOpen / capOpen : 0; // share of the eligible pool not yet signed
       const newBy = [0, 0, 0];
       for (let a = 0; a < A; a++) {
         if (!head[a]) continue;
-        const share = head[a] / capOpen;
-        for (let c = 0; c < CH; c++) { const n = gross[c] * share; S[a][c][0] += n; newBy[c] += n; }
+        const share = head[a] / headOpen; // shares across tiers sum to one
+        for (let c = 0; c < CH; c++) { const n = gross[c] * saturation * share; S[a][c][0] += n; newBy[c] += n; }
       }
       // 4. members after joining
       const acctCh = [0, 0, 0];
@@ -282,7 +285,7 @@
       totals.rev += rev;
       prevTotal = total;
       if (keep) R.push({
-        t, teams, extra, gross: gGross + rGross + tGross, newG: newBy[0], newR: newBy[1], newT: newBy[2],
+        t, saturation, teams, extra, gross: gGross + rGross + tGross, newG: newBy[0], newR: newBy[1], newT: newBy[2],
         accts: total, aG: acctCh[0], aR: acctCh[1], aT: acctCh[2], lives, open: openCount,
         rev, trips, cpd, tripCost, retain, amb, seats, disp, clin, sup, team, techC, ovh: v.ovh, cityC, fieldC, acqC,
         pre, tx, p, cum, cash: raised(v, t) + cum, byArea: accts.slice(),
@@ -424,6 +427,7 @@
     }
     { const lo = run(Object.assign({}, b.v, { price: 3000, elas: 1 }), b.open).R[23].accts, hi = run(Object.assign({}, b.v, { price: 4500, elas: 1 }), b.open).R[23].accts; ok('With price sensitivity on, a higher price brings fewer members', hi < lo); }
     { const r = run(b.v, b.open); ok('Break-even milestones come in order: first positive month, then three, then six in a row', r.be1 && r.be3 && r.be6 && r.be1 <= r.be3 && r.be3 <= r.be6 && r.be === r.be6); }
+    { const r = run(b.v, b.open); const bad = r.R.filter(x => Math.abs((x.newG + x.newR + x.newT) - x.gross * x.saturation) > 1e-6 * (x.gross + 1)).length; ok('All gross sign-ups are kept except the share removed by saturation', bad === 0); }
     // 9 seeded runs reproduce
     {
       const a = simulate(b.v, b.open, 50, 7), c = simulate(b.v, b.open, 50, 7);
