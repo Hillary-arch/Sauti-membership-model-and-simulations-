@@ -7,7 +7,7 @@ const M = require('../src/engine.js');
 const root = path.join(__dirname, '..');
 const T = M.T;
 
-const usd = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 1e6 ? s + '$' + (a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? s + '$' + Math.round(a / 1e3) + 'k' : s + '$' + Math.round(a); };
+const usd = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 1e6 ? s + '$' + (a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? s + '$' + Math.round(a / 1e3) + 'k' : a >= 1e3 ? s + '$' + (a / 1e3).toFixed(1) + 'k' : a < 1 ? '$0' : s + '$' + Math.round(a); };
 const int = n => Math.round(n).toLocaleString('en-US');
 const rnd = n => { const a = Math.abs(n), r = a >= 1e5 ? Math.round(n / 1e4) * 1e4 : a >= 1e4 ? Math.round(n / 1e3) * 1e3 : Math.round(n / 100) * 100; return r.toLocaleString('en-US'); };
 const q = (a, p) => M.quantile(a, p);
@@ -60,6 +60,8 @@ for (const name of ['conservative', 'base', 'aggressive']) {
   ]), '');
   const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, rnd(a[11].accts), rnd(a[11].lives), usd(S('rev')), usd(-(S('tripCost') + S('retain'))), usd(-S('acqC')), usd(-S('team')), usd(-(S('techC') + S('ovh') + S('cityC'))), usd(-S('tx')), usd(S('p')), usd(a[11].cash)]; });
   out.push(table(['Year', 'Accounts', 'People covered', 'Revenue', 'Ambulances', 'Finding members', 'Team', 'Tech, overheads, tiers', 'Tax', 'Result', 'Cash'], ys), '');
+  const lowYr = ys.find(y => y[10].startsWith('−'));
+  if (lowYr) out.push(`Cash is negative at the end of year ${lowYr[0]}: the pre-seed is used up before the follow-on round arrives in month ${sc.v.r2Month}, so the company needs bridge money or a cheaper first year. The figure is exact, not a formatting slip.`, '');
   out.push(`Monthly figures: [results/${name}_monthly.csv](results/${name}_monthly.csv)`, '');
 
   if (name === 'base') {
