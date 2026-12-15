@@ -166,6 +166,23 @@
       return `<tr><td>${l}</td><td>${m.toFixed(1)}</td><td>${int(r.R[23].trips)}</td><td>${r.be ? 'Month ' + r.be : 'Not in 60 months'}</td><td>${usd(r.need)}</td><td>${usd(r.R[T - 1].cash)}</td></tr>`;
     }).join('') + '</tbody>';
   }
+  function kampala() {
+    // greater Kampala on its own: every other tier closed, everything else as in the case on screen
+    const only = {}; M.AREAS.forEach((a, i) => { only[a.id] = i === 0 ? 1 : 0; });
+    const r = M.run(V, only), pk = [6, 12, 18, 24, 36].map(t => r.R[t - 1]);
+    const per = (x, f) => { if (!x.accts) return '–'; const v = f(x) / x.accts; return (v < 0 ? '−$' : '$') + Math.abs(v).toFixed(2); };
+    const rows = [
+      ['Paying accounts', x => rnd(x.accts)],
+      ['Revenue per account a month', x => per(x, y => y.rev)],
+      ['Ambulance trips per account', x => per(x, y => y.tripCost + y.retain)],
+      ['Dispatch, clinicians and support per account', x => per(x, y => y.team - (V.core + V.coreStep * y.accts / 100000))],
+      ['Finding members per account', x => per(x, y => y.acqC)],
+      ['Management, technology and office per account', x => per(x, y => V.core + V.coreStep * y.accts / 100000 + y.techC + y.ovh + y.cityC)],
+      ['Margin per account a month', x => per(x, y => y.pre)],
+    ];
+    $('kla').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr${l.startsWith('Margin') ? ' class="tot"' : ''}><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    $('klaP').textContent = `On its own, greater Kampala ${r.be ? `covers all its costs from month ${r.be}` : 'does not cover its costs within five years'}, needs ${usd(r.need)} before then and holds about ${rnd(r.R[23].accts)} paying accounts by month 24. The figure to prove in the pilot is the margin per account: revenue of about $${(r.R[23].rev / r.R[23].accts).toFixed(2)} a month against an ambulance cost of about $${((r.R[23].tripCost + r.R[23].retain) / r.R[23].accts).toFixed(2)} per account at month 24.`;
+  }
   function ops(res) {
     const pk = [6, 12, 24, 36, 48, 60].map(t => res.R[t - 1]);
     const rows = [['Paying accounts', x => rnd(x.accts)], ['People covered', x => rnd(x.lives)], ['Tiers open', x => x.open], ['Field teams, reinvestment included', x => x.teams], ['Ambulance trips a month', x => int(x.trips)], ['Calls a day, with call-outs', x => x.cpd.toFixed(0)], ['Ambulances needed at the busiest hour', x => Math.ceil(x.cpd / V.tpa * V.peak)], ['Share of the standard ambulances free at any moment', x => Math.round(Math.ceil(x.cpd / V.tpa * V.peak) / (V.ambUG * V.ambAvail / 100) * 100) + '%'], ['Dispatchers, around the clock', x => x.disp], ['Triage clinicians', x => x.clin], ['Support agents', x => x.sup], ['Running costs a month', x => usd(x.team + x.techC + x.ovh + x.cityC + x.retain)]];
@@ -258,7 +275,7 @@
     $('o_a24').textContent = 'about ' + rnd(R[23].accts); $('o_l24').textContent = 'about ' + rnd(R[23].lives);
     $('o_a60').textContent = 'about ' + rnd(R[T - 1].accts); $('o_l60').textContent = 'about ' + rnd(R[T - 1].lives);
     $('o_telco').textContent = V.tOn ? `The telco channel goes live in month ${V.tStart} and accounts for ${Math.round(R[23].aT / R[23].accts * 100)}% of accounts at month 24.` : '';
-    funnel(RES); cities(RES); engineText(RES); drawMem(); tornado(RES); grid(); usageTable(); ops(RES); funding(RES); worth(RES); unit(RES); monthly(RES);
+    funnel(RES); cities(RES); engineText(RES); drawMem(); tornado(RES); grid(); usageTable(); kampala(); ops(RES); funding(RES); worth(RES); unit(RES); monthly(RES);
     try { history.replaceState(null, '', '#c=' + encode()); } catch (e) { /* framed view */ }
     clearTimeout(mcT); $('mcnote').textContent = 'Running a thousand cases…'; mcT = setTimeout(mc, 150);
   }

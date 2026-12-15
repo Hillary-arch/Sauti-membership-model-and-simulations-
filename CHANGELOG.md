@@ -5,6 +5,9 @@ How the Sauti membership model developed. Versions before 1.0 were built and rev
 ## 1.7 (15 December 2026)
 - Validation table: what each of the four tests has actually shown, with its status. Only verification is complete. The Hospital Sente comparison is labelled a consistency check, not external validation, because the telco rate was set from that same figure. Face validity started with one written review. Calibration awaits the Kampala pre-sale.
 
+## 1.7 (15 December 2026)
+- Proof first in greater Kampala: the case run with every other tier closed, and the monthly cost of serving one paying account broken into ambulance trips, dispatch, finding members and overheads.
+
 ## 1.6 (15 December 2026)
 Changes after an external review of the model.
 - Ambulance capacity: only the 276 standard ambulances count, only part of them are free at any moment, and demand is checked at the busiest hour of the day.
