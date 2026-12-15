@@ -54,6 +54,7 @@
     ['tripMult', 'Trip cost multiplier on the tier figures', 1, 0.75, 1.35, 'Published', 's1', 0.05, 'Usage'],
     ['co', 'Call-outs without transport (% of trips)', 20, 10, 30, 'Estimate', '', 1, 'Usage'],
     ['coc', 'Call-out cost (% of a trip)', 40, 30, 60, 'Estimate', '', 5, 'Usage'],
+    ['ambUG', 'Ambulances in Uganda, standard and non-standard', 454, 454, 454, 'Published', 's12', 1, 'Usage'],
     ['tpa', 'Trips one ambulance handles per day', 6, 6, 6, 'Estimate', '', 1, 'Usage'],
     ['retainer', 'Monthly retainer per partner ambulance ($), 0 when paid per trip only', 0, 0, 0, 'Decision', '', 25, 'Usage'],
     // gatherings channel
