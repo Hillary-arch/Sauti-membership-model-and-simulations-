@@ -2,6 +2,13 @@
 
 How the Sauti membership model developed. Versions before 1.0 were built and reviewed outside this repository and are recorded here so that the full line of development is visible. From 1.0 onward each change has its own commit.
 
+## 1.8 (15 December 2026)
+Changes after a third review, of RESULTS.md.
+- Case roles stated: conservative is the downside, base the planning case, aggressive an upside and not a forecast.
+- How much to raise: the single case, the typical run and the 80th and 90th percentile side by side, with why they differ.
+- Contribution per account (revenue less ambulance trips and finding members) separated from operating result (after every company cost). Fees are netted from revenue and the membership has no refunds.
+- Acquisition feasibility: gatherings held and new members by channel each month.
+
 ## 1.7 (15 December 2026)
 - Greater Kampala breakdown also shows utilization and cost per person covered.
 - Market funnel separates access (mobile money wallet), ability to pay and willingness to pay.

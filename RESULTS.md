@@ -43,7 +43,8 @@ Consistency check against Hospital Sente: 367,291 sign-ups in four months agains
 | People covered, month 60 | 97,000 |
 | Thousand runs: break-even month, 10th / 50th / 90th percentile | 16 / 30 / none |
 | Thousand runs: pre-seed lasts until the follow-on round | 22% |
-| Thousand runs: cash needed, typical / four in five | $517k / $895k |
+| Thousand runs: cash needed, typical / four in five / nine in ten | $517k / $895k / $1.3M |
+| Share of runs the single-case figure would carry | 66% |
 | Thousand runs: accounts at month 24, 10th / 50th / 90th | 23,000 / 42,000 / 75,000 |
 
 | Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result | Cash |
@@ -68,7 +69,8 @@ Monthly figures: [results/conservative_monthly.csv](results/conservative_monthly
 | People covered, month 60 | 3,140,000 |
 | Thousand runs: break-even month, 10th / 50th / 90th percentile | 11 / 19 / 24 |
 | Thousand runs: pre-seed lasts until the follow-on round | 40% |
-| Thousand runs: cash needed, typical / four in five | $407k / $604k |
+| Thousand runs: cash needed, typical / four in five / nine in ten | $407k / $604k / $729k |
+| Share of runs the single-case figure would carry | 32% |
 | Thousand runs: accounts at month 24, 10th / 50th / 90th | 110,000 / 190,000 / 320,000 |
 
 | Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result | Cash |
@@ -89,7 +91,8 @@ Monthly figures: [results/base_monthly.csv](results/base_monthly.csv)
 | Revenue per account a month | $1.28 | $1.28 | $1.28 | $1.23 | $1.22 |
 | Ambulance cost per account | $0.19 | $0.19 | $0.19 | $0.19 | $0.19 |
 | Finding members per account | $0.96 | $0.70 | $0.74 | $0.44 | $0.37 |
-| Margin per account | −$1.50 | −$0.24 | $0.06 | $0.43 | $0.54 |
+| Contribution per account (revenue less ambulance trips and finding members) | $0.13 | $0.39 | $0.35 | $0.60 | $0.66 |
+| Operating result per account (after every cost of the company) | −$1.50 | −$0.24 | $0.06 | $0.43 | $0.54 |
 | Ambulance cost per person covered | $0.11 | $0.11 | $0.11 | $0.11 | $0.11 |
 | Trips a year per 1,000 people covered | 24.1 | 24.1 | 24.1 | 24.1 | 24.1 |
 
@@ -107,7 +110,8 @@ Greater Kampala alone covers its costs from month 18 and needs $281k first.
 | People covered, month 60 | 6,110,000 |
 | Thousand runs: break-even month, 10th / 50th / 90th percentile | 9 / 14 / 18 |
 | Thousand runs: pre-seed lasts until the follow-on round | 41% |
-| Thousand runs: cash needed, typical / four in five | $408k / $591k |
+| Thousand runs: cash needed, typical / four in five / nine in ten | $408k / $591k / $697k |
+| Share of runs the single-case figure would carry | 29% |
 | Thousand runs: accounts at month 24, 10th / 50th / 90th | 320,000 / 510,000 / 750,000 |
 
 | Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result | Cash |
