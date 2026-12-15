@@ -47,6 +47,8 @@ for (const name of ['conservative', 'base', 'aggressive']) {
     ['Cash needed before then', usd(r.need)],
     ['Paying accounts, month 24', rnd(R[23].accts)], ['People covered, month 24', rnd(R[23].lives)],
     ['Paying accounts, month 60', rnd(R[T - 1].accts)], ['People covered, month 60', rnd(R[T - 1].lives)],
+    ['Trips served on time by contracted partners, month 24 / 36 / 60', [23, 35, 59].map(i => R[i].trips ? Math.round((1 - R[i].lateFrac) * 100) + '%' : '–').join(' / ')],
+    ['Backup cost a month, month 60', usd(R[T - 1].surgeC)],
     ['Thousand runs: break-even month, 10th / 50th / 90th percentile', [q(sim.be, .1), q(sim.be, .5), q(sim.be, .9)].map(b => b >= 99 ? 'none' : b).join(' / ')],
     ['Thousand runs: pre-seed lasts until the follow-on round', Math.round(seedOK * 100) + '%'],
     ['Thousand runs: cash needed, typical / four in five / nine in ten', usd(q(sim.need, .5)) + ' / ' + usd(q(sim.need, .8)) + ' / ' + usd(q(sim.need, .9))],

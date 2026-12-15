@@ -20,11 +20,12 @@
   // Four tiers that open in sequence. Population: 2024 census (UBOS); tiers 2 to 4 are Sauti's split of it.
   // Existing partner ambulances are used and paid per trip; dispatch is central in Kampala.
   // minAmb: partner ambulances under contract in the tier (only matters if a retainer is set).
+  // fleet: share of Uganda's standard ambulances that operate in the tier (Sauti's estimate)
   const AREAS = [
-    { id: 'tier1', name: 'Tier 1: Greater Kampala (Kampala, Wakiso, Mukono)', pop: 6030000, trip: 150000, minAmb: 10 },
-    { id: 'tier2', name: 'Tier 2: Large cities (Jinja, Mbarara, Masaka, Mbale, Arua, Gulu, Hoima, Lira and others)', pop: 2600000, trip: 170000, minAmb: 20 },
-    { id: 'tier3', name: 'Tier 3: Municipalities and towns with a hospital', pop: 5000000, trip: 190000, minAmb: 40 },
-    { id: 'tier4', name: 'Tier 4: Rural Uganda', pop: 32275417, trip: 230000, minAmb: 120 },
+    { id: 'tier1', fleet: 0.5, name: 'Tier 1: Greater Kampala (Kampala, Wakiso, Mukono)', pop: 6030000, trip: 150000, minAmb: 10 },
+    { id: 'tier2', fleet: 0.15, name: 'Tier 2: Large cities (Jinja, Mbarara, Masaka, Mbale, Arua, Gulu, Hoima, Lira and others)', pop: 2600000, trip: 170000, minAmb: 20 },
+    { id: 'tier3', fleet: 0.15, name: 'Tier 3: Municipalities and towns with a hospital', pop: 5000000, trip: 190000, minAmb: 40 },
+    { id: 'tier4', fleet: 0.2, name: 'Tier 4: Rural Uganda', pop: 32275417, trip: 230000, minAmb: 120 },
   ];
 
   /* --------------------------------------------------------------- inputs */
@@ -62,6 +63,9 @@
     ['ambUG', 'Standard ambulances in Uganda that could be contracted', 276, 276, 276, 'Published', 's12', 1, 'Usage'],
     ['ambAvail', 'Share of those free to take a Sauti call at any moment (%)', 40, 25, 60, 'Estimate', '', 5, 'Usage'],
     ['peak', 'Calls at the busiest hour, times the hourly average', 2.5, 2, 3.5, 'Estimate', '', 0.5, 'Usage'],
+    ['fleetGrow', 'Growth in ambulances that could be contracted, per year (%)', 10, 0, 20, 'Estimate', '', 1, 'Usage'],
+    ['surgeX', 'Cost of a backup trip when contracted partners are full, times a normal trip', 1.5, 1.2, 2.5, 'Estimate', '', 0.1, 'Usage'],
+    ['latePen', 'Rise in leaving for each share of trips that miss the response target (1 = 20% late raises churn by 20%)', 1, 0.5, 2, 'Estimate', '', 0.1, 'Usage'],
     ['tpa', 'Trips one ambulance handles per day', 6, 6, 6, 'Estimate', '', 1, 'Usage'],
     ['retainer', 'Monthly retainer per partner ambulance ($), 0 when paid per trip only', 0, 0, 0, 'Decision', '', 25, 'Usage'],
     // gatherings channel
@@ -182,6 +186,7 @@
     const priceMult = Math.pow(3700 / Math.max(1, v.price), v.elas);
     const R = keep ? [] : null;
     const preList = [];
+    let lateFrac = 0;
     let cum = 0, low = 0, carry = 0, be = null, prevTotal = 0, peakNeedMonth = 0, prevCost = 0, prevTeams = v.t1, seedOut = null, lowRaised = Infinity;
     let totals = { rev: 0 };
     const accts = new Array(A).fill(0);
@@ -194,13 +199,14 @@
         if (open[id] || !planned[id] || t < planned[id]) continue;
         if (a === 0 || (open[areas[a - 1].id] && accts[a - 1] >= v.gate)) open[id] = t;
       }
-      // 1. age existing cohorts
+      // 1. age existing cohorts; late ambulances last month push leaving up
+      const pen = 1 + v.latePen * lateFrac;
       for (let a = 0; a < A; a++) for (let c = 0; c < CH; c++) {
-        const s = S[a][c];
-        const old = (s[3] + s[4]) * (1 - chRate[c]);
-        s[3] = s[2] * (1 - chEarly[c]);
-        s[2] = s[1] * (1 - chEarly[c]);
-        s[1] = s[0] * (1 - chEarly[c]);
+        const s = S[a][c], rc = Math.min(0.95, chRate[c] * pen), re = Math.min(0.95, chEarly[c] * pen);
+        const old = (s[3] + s[4]) * (1 - rc);
+        s[3] = s[2] * (1 - re);
+        s[2] = s[1] * (1 - re);
+        s[1] = s[0] * (1 - re);
         s[4] = old; s[0] = 0;
       }
       for (let a = 0; a < A; a++) { let m = 0; for (let c = 0; c < CH; c++) for (let k = 0; k < 5; k++) m += S[a][c][k]; accts[a] = m; }
@@ -242,7 +248,7 @@
       // 5. revenue
       const rev = (acctCh[0] + acctCh[1]) * net + acctCh[2] * net * (1 - v.tShare / 100);
       // 6. trips and ambulances by area
-      let trips = 0, tripCost = 0, amb = 0, retain = 0;
+      let trips = 0, tripCost = 0, amb = 0, retain = 0, late = 0, surgeC = 0;
       for (let a = 0; a < A; a++) {
         const om = open[areas[a].id];
         if (!om || t < om) continue;
@@ -251,11 +257,19 @@
         const tripShs = v['trip_' + areas[a].id] !== undefined ? v['trip_' + areas[a].id] : areas[a].trip;
         // one average trip: base price, raised by night and weekend surcharges and by the share that become long transfers
         const tripUSD = tripShs * v.tripMult / v.fx * (1 + v.night / 100 * v.nightX / 100) * (1 + v.xfer / 100 * (v.xferX - 1));
-        tripCost += tr * tripUSD * (1 + v.co / 100 * v.coc / 100);
+        // capacity: contracted partners in the tier, free share, trips per day, sized for the busiest hour
+        const fleet = v.ambUG * areas[a].fleet * Math.pow(1 + v.fleetGrow / 100, (t - 1) / 12) * v.ambAvail / 100;
+        const capTr = fleet * v.tpa * 365 / 12 / v.peak;
+        const over = Math.max(0, tr - capTr); // trips beyond contracted capacity go to backup, late and dearer
+        late += over;
+        const unit = tripUSD * (1 + v.co / 100 * v.coc / 100);
+        tripCost += (tr - over) * unit + over * unit * v.surgeX;
+        surgeC += over * unit * (v.surgeX - 1);
         const cpdA = tr * (1 + v.co / 100) * 12 / 365;
         const n = Math.max(areas[a].minAmb, Math.ceil(cpdA / v.tpa));
         amb += n; retain += n * v.retainer;
       }
+      lateFrac = trips ? late / trips : 0;
       const calls = trips * (1 + v.co / 100);
       const cpd = calls * 12 / 365;
       const seats = Math.max(1, Math.ceil(cpd / v.seat));
@@ -287,7 +301,7 @@
       if (keep) R.push({
         t, saturation, teams, extra, gross: gGross + rGross + tGross, newG: newBy[0], newR: newBy[1], newT: newBy[2],
         accts: total, aG: acctCh[0], aR: acctCh[1], aT: acctCh[2], lives, open: openCount,
-        rev, trips, cpd, tripCost, retain, amb, seats, disp, clin, sup, team, techC, ovh: v.ovh, cityC, fieldC, acqC,
+        rev, trips, late, lateFrac, surgeC, cpd, tripCost, retain, amb, seats, disp, clin, sup, team, techC, ovh: v.ovh, cityC, fieldC, acqC,
         pre, tx, p, cum, cash: raised(v, t) + cum, byArea: accts.slice(),
       });
     }
@@ -428,6 +442,8 @@
     { const lo = run(Object.assign({}, b.v, { price: 3000, elas: 1 }), b.open).R[23].accts, hi = run(Object.assign({}, b.v, { price: 4500, elas: 1 }), b.open).R[23].accts; ok('With price sensitivity on, a higher price brings fewer members', hi < lo); }
     { const r = run(b.v, b.open); ok('Break-even milestones come in order: first positive month, then three, then six in a row', r.be1 && r.be3 && r.be6 && r.be1 <= r.be3 && r.be3 <= r.be6 && r.be === r.be6); }
     { const r = run(b.v, b.open); const bad = r.R.filter(x => Math.abs((x.newG + x.newR + x.newT) - x.gross * x.saturation) > 1e-6 * (x.gross + 1)).length; ok('All gross sign-ups are kept except the share removed by saturation', bad === 0); }
+    { const big = run(Object.assign({}, b.v, { ambUG: 1e7 }), b.open), small = run(Object.assign({}, b.v, { ambUG: 5 }), b.open);
+      ok('With unlimited ambulances no trip is late; with very few, trips are late and cost more', big.R.every(x => x.late === 0) && small.R.some(x => x.late > 0) && small.R[T - 1].tripCost / small.R[T - 1].trips > big.R[T - 1].tripCost / big.R[T - 1].trips); }
     // 9 seeded runs reproduce
     {
       const a = simulate(b.v, b.open, 50, 7), c = simulate(b.v, b.open, 50, 7);
