@@ -32,6 +32,7 @@ Every input carries its value, the range used in the runs, an evidence grade and
 | `src/page.js` | The page: tables, charts, scenario links, Excel export. |
 | `index.html` | Layout, text and sources. |
 | `tests/verify.js` | Runs the verification checks and prints the three cases. |
+| `CHANGELOG.md` | Every version of the model and what changed. |
 
 ## Check it yourself
 

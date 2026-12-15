@@ -1,0 +1,55 @@
+# Changelog
+
+How the Sauti membership model developed. Versions before 1.0 were built and reviewed outside this repository and are recorded here so that the full line of development is visible. From 1.0 onward each change has its own commit.
+
+## 1.5 (15 December 2026)
+- Price sensitivity: sign-up rates were judged at Shs 3,700 and now move with price (elasticity 0.6, range 0.3 to 1.0), so a dearer plan wins fewer members.
+- Members call 1.3 times more than the general population once the trip is prepaid (range 1.0 to 1.8).
+- Ambulance check: ambulances kept busy against the 454 standard and non-standard ambulances in Uganda.
+- Investor view: annual revenue, value at a revenue multiple, the seed investors' share after the follow-on round, and comparison with the valuation the seed price implies.
+
+## 1.4 (14 December 2026)
+- Title changed to "Proposed financial model".
+
+## 1.3 (14 December 2026)
+- Sauti contracts existing ambulances and pays per trip: retainers and regional hubs removed. Dispatch stays central in Kampala.
+- Funding in stages: a seed at launch and a follow-on round in a set month. The thousand runs now report how often the seed lasts until that round.
+- Reinvestment limited by how many field teams can be hired in a month.
+
+## 1.2 (14 December 2026)
+- Named cities replaced by four tiers opening in sequence: greater Kampala, large cities, towns with a hospital, rural Uganda.
+- No ceiling on membership. The market runs from all adults with an active mobile money wallet, MTN and Airtel together (Bank of Uganda: 24.5 million unique customers).
+- Telco channel signs a share of active wallet holders in the open tiers each month, so it grows with the footprint.
+- Spouses pay their own plans. A household account covers the payer and about 2.5 dependants.
+- Rural trips priced by distance to the nearest capable facility (about Shs 230,000) instead of long transfers to Kampala.
+- Churn for members won at gatherings set at 4.5% a month.
+- Surplus cash above a reserve reinvested in field teams.
+
+## 1.1 (14 December 2026)
+- Public link fixed: GitHub Pages addresses are case-sensitive.
+
+## 1.0 (14 December 2026)
+- First version in this repository. A five-year model with a market funnel (TAM, SAM, SOM), a city rollout from greater Kampala, three channels (gatherings, referrals, telco), a household plan, a thousand correlated probabilistic runs, verification checks, an external check against Airtel's Hospital Sente, shareable scenario links and an Excel export.
+
+## Before this repository
+
+### 0.7 (14 December 2026)
+- Market section added: greater Kampala defined as Kampala, Wakiso and Mukono (about 6 million people at the 2024 census), where the member numbers come from, why membership levels off at sign-ups divided by churn, and why a faster sales pace needs less cash.
+
+### 0.6 (14 December 2026)
+- Wording rewritten in Sauti's own voice. The headline aligned with the base case, with the range of the runs beside it.
+
+### 0.5 (14 December 2026)
+- Excel workbook restyled to match the report and linked from the page for download.
+
+### 0.4 (14 December 2026)
+- Excel workbook with live formulas (Kampala model): assumptions, 48 monthly rows, summary and sources.
+
+### 0.3 (14 December 2026)
+- Calculator replaced by a report: one-paragraph case with editable figures, a thousand-run Monte Carlo with a cash fan chart, a driver tree, a sensitivity ranking, a price and churn grid, graded assumptions and sources.
+
+### 0.2 (13 December 2026)
+- The single risk case, which was exaggerated, replaced by a realistic downside and a separate stress test.
+
+### 0.1 (13 December 2026)
+- First calculator for a Kampala membership at about Shs 3,700 a month: presets, cohort model with early churn, break-even, funding need and a yearly table.
