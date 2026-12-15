@@ -35,6 +35,7 @@
     ['adult', 'Adults aged 18 and over (% of population)', 50, 50, 50, 'Published', 's8', 1, 'Market'],
     ['momo', 'Adults with an active mobile money wallet, MTN and Airtel together (%)', 80, 70, 95, 'Published', 's5', 1, 'Market'],
     ['income', 'Of those, able to pay a monthly plan (%)', 85, 70, 95, 'Estimate', '', 1, 'Market'],
+    ['willing', 'Of those able to pay, willing to pay for an ambulance membership at this price (%)', 40, 25, 60, 'Estimate', 's4', 5, 'Market'],
     ['maxPen', 'Ceiling on the share of eligible adults who join (%), 100 = none', 100, 100, 100, 'Decision', '', 1, 'Market'],
     ['natPop', 'Population of Uganda', 45905417, 45905417, 45905417, 'Published', 's8', 1, 'Market'],
     // product

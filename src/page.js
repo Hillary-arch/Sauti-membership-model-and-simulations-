@@ -99,16 +99,21 @@
   function funnel(res) {
     const mk = M.market(V, OPEN, res), avgNet = res.net, lpa = res.livesPerAcct;
     const rev = a => usd(a * avgNet * 12);
-    const R = res.R;
+    const R = res.R, nat = mk.nat, adults = nat * V.adult / 100, wallet = adults * V.momo / 100, able = wallet * V.income / 100, willing = able * V.willing / 100;
+    const shareSAM = mk.popSAM / nat;
     const rows = [
-      ['Uganda, 2024 census', '', big(mk.nat), ''],
-      ['TAM: adults nationwide with an active wallet who can pay a monthly plan', big(mk.payersNat), big(mk.payersNat * lpa), rev(mk.payersNat)],
-      ['SAM: the same adults in the tiers this case opens within five years', big(mk.payersSAM), big(mk.payersSAM * lpa), rev(mk.payersSAM)],
+      ['Uganda, 2024 census', '', big(nat), ''],
+      [`Adults aged 18 and over (${V.adult}%)`, big(adults), '', ''],
+      [`Access: with an active mobile money wallet (${V.momo}%)`, big(wallet), '', ''],
+      [`Ability: of those, able to keep up a monthly payment (${V.income}%)`, big(able), big(able * lpa), rev(able)],
+      [`Willingness: of those, willing to pay for this membership at this price (${V.willing}%)`, big(willing), big(willing * lpa), rev(willing)],
+      ['TAM: the willing, nationwide', big(willing), big(willing * lpa), rev(willing)],
+      ['SAM: the willing in the tiers this case opens within five years', big(willing * shareSAM), big(willing * shareSAM * lpa), rev(willing * shareSAM)],
     ];
     if (V.maxPen < 100) rows.push([`Ceiling: the ${V.maxPen}% of them who would ever join`, big(mk.ceiling), big(mk.ceiling * lpa), rev(mk.ceiling)]);
     rows.push(['SOM: won by month 24', rnd(R[23].accts), rnd(R[23].lives), rev(R[23].accts)], ['SOM: won by month 60', rnd(R[T - 1].accts), rnd(R[T - 1].lives), rev(R[T - 1].accts)]);
     $('funnel').innerHTML = '<thead><tr><th></th><th>Paying adults</th><th>People covered</th><th>Revenue a year</th></tr></thead><tbody>' +
-      rows.map(r => `<tr><td style="white-space:normal">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') + '</tbody>';
+      rows.map(r => `<tr${r[0].startsWith('TAM') || r[0].startsWith('SAM') ? ' class="tot"' : ''}><td style="white-space:normal">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') + '</tbody>';
   }
   function cities(res) {
     const last = res.R[T - 1];
