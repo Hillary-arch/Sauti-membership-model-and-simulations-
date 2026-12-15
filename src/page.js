@@ -179,6 +179,10 @@
       ['Finding members per account', x => per(x, y => y.acqC)],
       ['Management, technology and office per account', x => per(x, y => V.core + V.coreStep * y.accts / 100000 + y.techC + y.ovh + y.cityC)],
       ['Margin per account a month', x => per(x, y => y.pre)],
+      ['People covered per account', x => x.accts ? (x.lives / x.accts).toFixed(2) : '–'],
+      ['Ambulance trips a year per 1,000 people covered', x => x.lives ? (x.trips * 12 / x.lives * 1000).toFixed(1) : '–'],
+      ['Ambulance cost per person covered a month', x => x.lives ? '$' + ((x.tripCost + x.retain) / x.lives).toFixed(2) : '–'],
+      ['All costs per person covered a month', x => x.lives ? '$' + ((x.rev - x.pre) / x.lives).toFixed(2) : '–'],
     ];
     $('kla').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr${l.startsWith('Margin') ? ' class="tot"' : ''}><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
     $('klaP').textContent = `On its own, greater Kampala ${r.be ? `covers all its costs from month ${r.be}` : 'does not cover its costs within five years'}, needs ${usd(r.need)} before then and holds about ${rnd(r.R[23].accts)} paying accounts by month 24. The figure to prove in the pilot is the margin per account: revenue of about $${(r.R[23].rev / r.R[23].accts).toFixed(2)} a month against an ambulance cost of about $${((r.R[23].tripCost + r.R[23].retain) / r.R[23].accts).toFixed(2)} per account at month 24.`;
