@@ -50,6 +50,7 @@
     // usage and trips
     ['uAdult', 'Trips per 1,000 paying adults a year', 16, 8, 30, 'Published', 's2', 1, 'Usage'],
     ['uDep', 'Trips per 1,000 dependants a year (children, mothers, elderly)', 22, 10, 40, 'Estimate', 's3', 1, 'Usage'],
+    ['useMult', 'Members call more than the general population (times)', 1.3, 1, 1.8, 'Estimate', 's2', 0.1, 'Usage'],
     ['tripMult', 'Trip cost multiplier on the tier figures', 1, 0.75, 1.35, 'Published', 's1', 0.05, 'Usage'],
     ['co', 'Call-outs without transport (% of trips)', 20, 10, 30, 'Estimate', '', 1, 'Usage'],
     ['coc', 'Call-out cost (% of a trip)', 40, 30, 60, 'Estimate', '', 5, 'Usage'],
@@ -165,7 +166,7 @@
     const avgPrice = (1 - v.hhShare / 100) * v.price + v.hhShare / 100 * v.hhPrice;
     const net = avgPrice / v.fx / (1 + v.vat / 100) * (1 - v.momoFee / 100 - v.failed / 100);
     const livesPerAcct = (1 - v.hhShare / 100) + v.hhShare / 100 * v.hhLives;
-    const tripsPerAcctYr = ((1 - v.hhShare / 100) * v.uAdult + v.hhShare / 100 * (v.uAdult + (v.hhLives - 1) * v.uDep)) / 1000;
+    const tripsPerAcctYr = ((1 - v.hhShare / 100) * v.uAdult + v.hhShare / 100 * (v.uAdult + (v.hhLives - 1) * v.uDep)) / 1000 * v.useMult;
     // sign-up rates were judged at Shs 3,700; other prices move them by the price sensitivity
     const priceMult = Math.pow(3700 / Math.max(1, v.price), v.elas);
     const R = keep ? [] : null;

@@ -17,6 +17,7 @@ Members pay a small monthly fee for an individual or household plan. When an eme
 - **A thousand probabilistic runs** with correlated inputs, a cash fan chart and the inputs that drive the spread.
 - **Conservative, base and aggressive cases**, each shareable as a link that carries every change.
 - **Price sensitivity** of sign-ups, so a dearer plan wins fewer members.
+- **Member usage uplift**: members call somewhat more than the general population once the trip is prepaid.
 - **Excel export** of whatever case is on screen.
 
 Every input carries its value, the range used in the runs, an evidence grade and a source.
