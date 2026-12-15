@@ -177,9 +177,9 @@
     const before = V.r2On ? R.slice(0, V.r2Month - 1) : R;
     const lowB = before.reduce((a, x) => x.cash < a.cash ? x : a, before[0]);
     const atR2 = V.r2On ? R[V.r2Month - 2] : null;
-    let txt = `The company raises in stages. A seed of $${int(V.fund)} carries it from launch`;
+    let txt = `The company raises in stages. A pre-seed of $${int(V.fund)} carries it from launch`;
     txt += V.r2On ? ` to a follow-on round of ${usd(V.r2Amt)} in month ${V.r2Month}, which pays for speed rather than survival. ` : `, with no further round in this case. `;
-    txt += lowB.cash >= 0 ? `On the seed alone cash never falls below ${usd(lowB.cash)}` : `On the seed alone the company runs out of cash in month ${before.find(x => x.cash < 0).t}, ${V.r2On && before.find(x => x.cash < 0).t < V.r2Month ? 'before the next round arrives, hence the seed must be larger, the early hiring slower or the round earlier' : 'and needs more money'}`;
+    txt += lowB.cash >= 0 ? `On the pre-seed alone cash never falls below ${usd(lowB.cash)}` : `On the pre-seed alone the company runs out of cash in month ${before.find(x => x.cash < 0).t}, ${V.r2On && before.find(x => x.cash < 0).t < V.r2Month ? 'before the next round arrives, hence the pre-seed must be larger, the early hiring slower or the round earlier' : 'and needs more money'}`;
     if (atR2) txt += `. By the time the round arrives the service has about ${rnd(atR2.accts)} paying accounts and brings in about ${usd(atR2.rev)} a month, which is the traction the round is raised on.`;
     else txt += '.';
     txt += ` Grant funding for the Mukono public programme sits in separate accounts and is left out of these figures.`;
@@ -197,10 +197,10 @@
     const rows = [
       ['Revenue a year at that month\'s rate', x => usd(x.rev * 12)],
       [`Value at ${V.multiple} times revenue`, x => usd(val(x))],
-      [`Seed investors' share${V.r2On ? ', after the follow-on round' : ''}`, x => (stake(x) * 100).toFixed(1) + '%'],
+      [`Pre-seed investors' share${V.r2On ? ', after the follow-on round' : ''}`, x => (stake(x) * 100).toFixed(1) + '%'],
       ['Value of that share', x => usd(val(x) * stake(x))],
-      [`Multiple on the $${int(V.fund)} seed`, x => (val(x) * stake(x) / V.fund).toFixed(1) + '×'],
-      [`Against the ${usd(V.fund / (V.seedStake / 100))} valuation the seed price implies`, x => Math.round(val(x) / (V.fund / (V.seedStake / 100)) * 100) + '%'],
+      [`Multiple on the $${int(V.fund)} pre-seed`, x => (val(x) * stake(x) / V.fund).toFixed(1) + '×'],
+      [`Against the ${usd(V.fund / (V.seedStake / 100))} valuation the pre-seed price implies`, x => Math.round(val(x) / (V.fund / (V.seedStake / 100)) * 100) + '%'],
     ];
     $('worth').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
@@ -241,7 +241,7 @@
     const seedOK = V.r2On ? Array.from(sim.seedOut).filter(x => x >= V.r2Month).length / sim.n : Array.from(sim.need).filter(x => x <= V.fund).length / sim.n, in24 = Array.from(sim.be).filter(b => b <= 24).length / sim.n;
     const bl = b => b >= 99 ? 'beyond month 60' : 'month ' + b, base = RES.be;
     $('concl').innerHTML = `<div><b>${base ? 'Month ' + base : 'None in 60'}</b><span>is the first month in which membership income covers every cost of running the service in this case. Across a thousand runs with the uncertain inputs varied, four in every five land between ${bl(q(sim.be, .1))} and ${bl(q(sim.be, .9))}, and ${Math.round(in24 * 100)}% do so within two years.</span></div>
-      <div><b>${Math.round(seedOK * 100)}%</b><span>of runs ${V.r2On ? `keep the $${int(V.fund)} seed going until the follow-on round in month ${V.r2Month}, and every run that gets there is carried by it` : `reach break-even on the $${int(V.fund)} seed`}. The typical run needs about ${usd(q(sim.need, .5))} before it covers its costs, and a seed of ${usd(q(sim.need, .8))} would carry four runs in five.</span></div>
+      <div><b>${Math.round(seedOK * 100)}%</b><span>of runs ${V.r2On ? `keep the $${int(V.fund)} pre-seed going until the follow-on round in month ${V.r2Month}, and every run that gets there is carried by it` : `reach break-even on the $${int(V.fund)} pre-seed`}. The typical run needs about ${usd(q(sim.need, .5))} before it covers its costs, and a pre-seed of ${usd(q(sim.need, .8))} would carry four runs in five.</span></div>
       <div><b>${kf(q(sim.a24, .5))}</b><span>paying accounts at month 24 in the typical run, covering about ${kf(q(sim.a24, .5) * RES.livesPerAcct)} people once household dependants are counted, with four in five between ${kf(q(sim.a24, .1))} and ${kf(q(sim.a24, .9))} accounts. By month 60 the typical run holds ${kf(q(sim.a60, .5))} accounts. Ambulance use is counted for every person covered, dependants included.</span></div>`;
     $('mcnote').textContent = `A run here means the whole five-year model recalculated once, with each uncertain input drawn at random from within its range in the assumptions table. This is the ${M.SCENARIOS[SC].label.toLowerCase()} case${V.tOn ? ', telco channel included' : ''}.`;
     const dv = M.drivers(sim, 'need').slice(0, 10), mx = dv[0] ? dv[0].share : 1;
@@ -290,7 +290,7 @@
       const X = await loadXLSX(); const wb = X.utils.book_new(); const R = RES.R;
       const sum = [['Sauti membership model', M.SCENARIOS[SC].label + ' case'], ['Link to this case', PUBLIC_URL + '#c=' + encode()], [],
         ['First month covering all costs', RES.be || 'none in 60'], ['Cash needed before then ($)', Math.round(RES.need)], ['Accounts at month 24', Math.round(R[23].accts)], ['People covered at month 24', Math.round(R[23].lives)], ['Accounts at month 60', Math.round(R[T - 1].accts)], ['People covered at month 60', Math.round(R[T - 1].lives)]];
-      if (SIM) { const q = (a, p) => M.quantile(a, p); sum.push([], ['Thousand runs'], ['Runs where the seed lasts until the follow-on round (%)', Math.round(Array.from(SIM.seedOut).filter(x => x >= V.r2Month).length / SIM.n * 100)], ['Cash needed, typical run ($)', Math.round(q(SIM.need, .5))], ['Cash needed to cover four runs in five ($)', Math.round(q(SIM.need, .8))]); }
+      if (SIM) { const q = (a, p) => M.quantile(a, p); sum.push([], ['Thousand runs'], ['Runs where the pre-seed lasts until the follow-on round (%)', Math.round(Array.from(SIM.seedOut).filter(x => x >= V.r2Month).length / SIM.n * 100)], ['Cash needed, typical run ($)', Math.round(q(SIM.need, .5))], ['Cash needed to cover four runs in five ($)', Math.round(q(SIM.need, .8))]); }
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(sum), 'Summary');
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['Group', 'Input', 'Value', 'Low', 'High', 'Evidence', 'Source']].concat(M.INPUTS.map(r => [r[8], r[1], V[r[0]], r[3], r[4], r[5], r[6] ? 'Source ' + r[6].slice(1) : '']))), 'Inputs');
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['Tier', 'Population', 'Adults able to pay', 'Opens in month', 'Trip cost (Shs)', 'Ambulances on retainer', 'Regional hubs', 'Accounts at month 60']].concat(M.AREAS.map((a, i) => [a.name, a.pop, Math.round(M.eligible(V, a.pop)), OPEN[a.id] || 'not opened', V['trip_' + a.id] !== undefined ? V['trip_' + a.id] : a.trip, a.minAmb, a.offices, Math.round(R[T - 1].byArea[i])]))), 'Tiers');

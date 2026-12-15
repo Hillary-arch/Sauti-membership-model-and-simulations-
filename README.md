@@ -10,7 +10,7 @@ Members pay a small monthly fee for an individual or household plan. When an eme
 
 - **Market funnel** from the 2024 census down to the cities served (TAM, SAM, SOM), with no ceiling on how many join.
 - **Tiered rollout** from greater Kampala (Kampala, Wakiso, Mukono) to the large cities, the towns and rural Uganda, with trips priced by distance to the nearest facility.
-- **Staged funding**: a seed at launch and a follow-on round in a set month.
+- **Staged funding**: a pre-seed at launch and a follow-on round in a set month.
 - **Reinvestment** of cash above a reserve into more field teams, limited by how many can be hired in a month.
 - **Three channels**: community gatherings, referrals and an optional mobile money operator channel.
 - **Household plan** covering dependants, with their own ambulance use.
@@ -19,7 +19,7 @@ Members pay a small monthly fee for an individual or household plan. When an eme
 - **Price sensitivity** of sign-ups, so a dearer plan wins fewer members.
 - **Member usage uplift**: members call somewhat more than the general population once the trip is prepaid.
 - **Ambulance check** against the 454 ambulances in Uganda.
-- **Investor view** of revenue, valuation and the seed stake after the follow-on round.
+- **Investor view** of revenue, valuation and the pre-seed stake after the follow-on round.
 - **Excel export** of whatever case is on screen.
 
 Every input carries its value, the range used in the runs, an evidence grade and a source.

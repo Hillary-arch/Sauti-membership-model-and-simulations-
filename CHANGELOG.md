@@ -18,14 +18,14 @@ Changes after an external review of the model.
 - Price sensitivity: sign-up rates were judged at Shs 3,700 and now move with price (elasticity 0.6, range 0.3 to 1.0), so a dearer plan wins fewer members.
 - Members call 1.3 times more than the general population once the trip is prepaid (range 1.0 to 1.8).
 - Ambulance check: ambulances kept busy against the 454 standard and non-standard ambulances in Uganda.
-- Investor view: annual revenue, value at a revenue multiple, the seed investors' share after the follow-on round, and comparison with the valuation the seed price implies.
+- Investor view: annual revenue, value at a revenue multiple, the pre-seed investors' share after the follow-on round, and comparison with the valuation the pre-seed price implies.
 
 ## 1.4 (14 December 2026)
 - Title changed to "Proposed financial model".
 
 ## 1.3 (14 December 2026)
 - Sauti contracts existing ambulances and pays per trip: retainers and regional hubs removed. Dispatch stays central in Kampala.
-- Funding in stages: a seed at launch and a follow-on round in a set month. The thousand runs now report how often the seed lasts until that round.
+- Funding in stages: a pre-seed at launch and a follow-on round in a set month. The thousand runs now report how often the pre-seed lasts until that round.
 - Reinvestment limited by how many field teams can be hired in a month.
 
 ## 1.2 (14 December 2026)
