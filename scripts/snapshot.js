@@ -42,7 +42,8 @@ for (const name of ['conservative', 'base', 'aggressive']) {
 
   out.push(`## ${label} case`, '');
   out.push(table(['', 'Value'], [
-    ['First month covering all costs', r.be ? 'Month ' + r.be : 'Not within 60 months'],
+    ['Break-even: first of six positive months in a row', r.be ? 'Month ' + r.be : 'Not within 60 months'],
+    ['First positive month / first of three in a row', (r.be1 || 'none') + ' / ' + (r.be3 || 'none')],
     ['Cash needed before then', usd(r.need)],
     ['Paying accounts, month 24', rnd(R[23].accts)], ['People covered, month 24', rnd(R[23].lives)],
     ['Paying accounts, month 60', rnd(R[T - 1].accts)], ['People covered, month 60', rnd(R[T - 1].lives)],
@@ -85,7 +86,7 @@ const fill = (id, text) => { html = html.replace(new RegExp(`(<span class="out" 
 fill('o_be', 'month ' + b.r.be); fill('o_need', 'about ' + usd(b.r.need));
 fill('o_a24', 'about ' + rnd(b.R[23].accts)); fill('o_l24', 'about ' + rnd(b.R[23].lives));
 fill('o_a60', 'about ' + rnd(b.R[T - 1].accts)); fill('o_l60', 'about ' + rnd(b.R[T - 1].lives));
-const concl = `<div><b>Month ${b.r.be}</b><span>is the first month in which membership income covers every cost of running the service in the base case. Across a thousand runs, four in every five land between month ${q(b.sim.be, .1)} and month ${q(b.sim.be, .9)}.</span></div><div><b>${Math.round(b.seedOK * 100)}%</b><span>of runs keep the $${int(b.v.fund)} pre-seed going until the follow-on round in month ${b.v.r2Month}. The typical run needs about ${usd(q(b.sim.need, .5))}.</span></div><div><b>${rnd(q(b.sim.a24, .5))}</b><span>paying accounts at month 24 in the typical run.</span></div>`;
+const concl = `<div><b>Month ${b.r.be}</b><span>is the start of the first six months in a row in which membership income covers every cost of running the service in the base case. Across a thousand runs, four in every five land between month ${q(b.sim.be, .1)} and month ${q(b.sim.be, .9)}.</span></div><div><b>${Math.round(b.seedOK * 100)}%</b><span>of runs keep the $${int(b.v.fund)} pre-seed going until the follow-on round in month ${b.v.r2Month}. The typical run needs about ${usd(q(b.sim.need, .5))}.</span></div><div><b>${rnd(q(b.sim.a24, .5))}</b><span>paying accounts at month 24 in the typical run.</span></div>`;
 html = html.replace(/(<div class="concl" id="concl">)[\s\S]*?(<\/div>\n  <p class="note" id="mcnote">)/, `$1${concl}$2`);
 html = html.replace(/(<p class="note" id="mcnote">)[^<]*(<\/p>)/, `$1Base case, pre-computed. Your browser recalculates every figure on load. All results are also in <a href="https://github.com/Hillary-arch/Sauti-membership-model-and-simulations-/blob/main/RESULTS.md">RESULTS.md</a>.$2`);
 html = html.replace(/<input class="inl" data-k="(\w+)"( value="[^"]*")?/g, (m, k) => `<input class="inl" data-k="${k}" value="${b.v[k] >= 1000 ? int(b.v[k]) : b.v[k]}"`);

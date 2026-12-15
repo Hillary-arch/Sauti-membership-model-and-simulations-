@@ -181,6 +181,7 @@
     // sign-up rates were judged at Shs 3,700; other prices move them by the price sensitivity
     const priceMult = Math.pow(3700 / Math.max(1, v.price), v.elas);
     const R = keep ? [] : null;
+    const preList = [];
     let cum = 0, low = 0, carry = 0, be = null, prevTotal = 0, peakNeedMonth = 0, prevCost = 0, prevTeams = v.t1, seedOut = null, lowRaised = Infinity;
     let totals = { rev: 0 };
     const accts = new Array(A).fill(0);
@@ -277,7 +278,7 @@
       cum += p; if (cum < low) { low = cum; peakNeedMonth = t; }
       if (seedOut === null && v.fund + cum < 0) seedOut = t;
       lowRaised = Math.min(lowRaised, raised(v, t) + cum);
-      if (be === null && t > 3 && pre > 0) be = t;
+      preList.push(pre);
       totals.rev += rev;
       prevTotal = total;
       if (keep) R.push({
@@ -287,7 +288,11 @@
         pre, tx, p, cum, cash: raised(v, t) + cum, byArea: accts.slice(),
       });
     }
-    return { opened: Object.assign({}, open), priceMult, R, be, need: -low, needMonth: peakNeedMonth, seedOut, lowRaised, cum, net, livesPerAcct, tripsPerAcctYr, caps };
+    // break-even milestones: the first month of k consecutive months with a positive operating result (from month 4)
+    const run = k => { for (let t = 4; t <= T - k + 1; t++) { let ok = true; for (let j = 0; j < k; j++) if (!(preList[t - 1 + j] > 0)) { ok = false; break; } if (ok) return t; } return null; };
+    const be1 = run(1), be3 = run(3), be6 = run(6);
+    be = be6; // headline: six consecutive positive months
+    return { be1, be3, be6, opened: Object.assign({}, open), priceMult, R, be, need: -low, needMonth: peakNeedMonth, seedOut, lowRaised, cum, net, livesPerAcct, tripsPerAcctYr, caps };
   }
 
   /* --------------------------------------------------------------- market */
@@ -418,6 +423,7 @@
       ok('With sign-ups held fixed, a higher price gives more cash', hi > lo);
     }
     { const lo = run(Object.assign({}, b.v, { price: 3000, elas: 1 }), b.open).R[23].accts, hi = run(Object.assign({}, b.v, { price: 4500, elas: 1 }), b.open).R[23].accts; ok('With price sensitivity on, a higher price brings fewer members', hi < lo); }
+    { const r = run(b.v, b.open); ok('Break-even milestones come in order: first positive month, then three, then six in a row', r.be1 && r.be3 && r.be6 && r.be1 <= r.be3 && r.be3 <= r.be6 && r.be === r.be6); }
     // 9 seeded runs reproduce
     {
       const a = simulate(b.v, b.open, 50, 7), c = simulate(b.v, b.open, 50, 7);
