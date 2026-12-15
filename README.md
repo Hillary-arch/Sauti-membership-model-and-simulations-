@@ -44,7 +44,7 @@ The checks confirm that the model is deterministic, that members add up to every
 
 ## Method and validation
 
-The approach follows the ISPOR-SMDM good practice for model transparency and validation (Eddy et al., Value in Health 2012). Verification and an external check against a published Ugandan mobile money health product are included. Face validity by an ambulance operator and investors, and calibration against the Kampala pre-sale, are scheduled and will be recorded on the page.
+The approach follows the ISPOR-SMDM good practice for model transparency and validation (Eddy et al., Value in Health 2012). Verification is complete. A comparison with a published Ugandan mobile money health product is included as a consistency check, not as independent validation. Face validity by an ambulance operator and investors, and calibration against the Kampala pre-sale, are scheduled and will be recorded on the page.
 
 The model is a tool for reasoning about the next five years under stated assumptions. It is not a forecast.
 

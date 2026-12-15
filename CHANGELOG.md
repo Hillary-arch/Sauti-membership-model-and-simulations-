@@ -2,6 +2,9 @@
 
 How the Sauti membership model developed. Versions before 1.0 were built and reviewed outside this repository and are recorded here so that the full line of development is visible. From 1.0 onward each change has its own commit.
 
+## 1.7 (15 December 2026)
+- Validation table: what each of the four tests has actually shown, with its status. Only verification is complete. The Hospital Sente comparison is labelled a consistency check, not external validation, because the telco rate was set from that same figure. Face validity started with one written review. Calibration awaits the Kampala pre-sale.
+
 ## 1.6 (15 December 2026)
 Changes after an external review of the model.
 - Ambulance capacity: only the 276 standard ambulances count, only part of them are free at any moment, and demand is checked at the busiest hour of the day.
@@ -9,7 +12,7 @@ Changes after an external review of the model.
 - Trip cost: night and weekend surcharge, and a share of trips that become long transfers. To be replaced by operator quotations.
 - Tiers open only when the tier before them reaches a set number of paying accounts, not just at a planned month.
 - Valuation section separates modelled future value from the price investors pay today and the evidence held today.
-- Validation wording: the external check covers the telco channel only, and the precision of the runs is sampling error only.
+- The precision of the runs is described as sampling error only.
 - Results show people covered next to paying accounts.
 - Central question reframed around membership density, emergency use, retention and ambulance capacity.
 - Regulatory classification flagged as outside the model and needing legal assessment before launch.
