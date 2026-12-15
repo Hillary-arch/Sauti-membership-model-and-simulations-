@@ -2,6 +2,18 @@
 
 How the Sauti membership model developed. Versions before 1.0 were built and reviewed outside this repository and are recorded here so that the full line of development is visible. From 1.0 onward each change has its own commit.
 
+## 1.6 (15 December 2026)
+Changes after an external review of the model.
+- Ambulance capacity: only the 276 standard ambulances count, only part of them are free at any moment, and demand is checked at the busiest hour of the day.
+- Utilization tested in four settings: low, expected, adverse selection and heavy use.
+- Trip cost: night and weekend surcharge, and a share of trips that become long transfers. To be replaced by operator quotations.
+- Tiers open only when the tier before them reaches a set number of paying accounts, not just at a planned month.
+- Valuation section separates modelled future value from the price investors pay today and the evidence held today.
+- Validation wording: the external check covers the telco channel only, and the precision of the runs is sampling error only.
+- Results show people covered next to paying accounts.
+- Central question reframed around membership density, emergency use, retention and ambulance capacity.
+- Regulatory classification flagged as outside the model and needing legal assessment before launch.
+
 ## 1.5 (15 December 2026)
 - Price sensitivity: sign-up rates were judged at Shs 3,700 and now move with price (elasticity 0.6, range 0.3 to 1.0), so a dearer plan wins fewer members.
 - Members call 1.3 times more than the general population once the trip is prepaid (range 1.0 to 1.8).
