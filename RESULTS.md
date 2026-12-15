@@ -56,7 +56,7 @@ Consistency check against Hospital Sente: 367,291 sign-ups in four months agains
 | Share of runs the single-case figure would carry | 66% |
 | Thousand runs: accounts at month 24, 10th / 50th / 90th | 23,000 / 42,000 / 78,000 |
 
-| Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result | Cash |
+| Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result after tax | Cash |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 12,000 | 19,000 | $83k | −$12k | −$103k | −$180k | −$103k | $0 | −$315k | −$217 |
 | 2 | 28,000 | 46,000 | $299k | −$42k | −$205k | −$189k | −$89k | $0 | −$225k | $275k |
@@ -90,7 +90,7 @@ Monthly figures: [results/conservative_monthly.csv](results/conservative_monthly
 | Share of runs the single-case figure would carry | 31% |
 | Thousand runs: accounts at month 24, 10th / 50th / 90th | 120,000 / 200,000 / 320,000 |
 
-| Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result | Cash |
+| Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result after tax | Cash |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 38,000 | 67,000 | $266k | −$39k | −$190k | −$187k | −$103k | $0 | −$253k | $62k |
 | 2 | 200,000 | 350,000 | $1.6M | −$254k | −$744k | −$242k | −$117k | −$6.5k | $268k | $1.3M |
@@ -137,7 +137,7 @@ Greater Kampala alone covers its costs from month 18 and needs $281k first.
 | Share of runs the single-case figure would carry | 27% |
 | Thousand runs: accounts at month 24, 10th / 50th / 90th | 320,000 / 520,000 / 760,000 |
 
-| Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result | Cash |
+| Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result after tax | Cash |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 110,000 | 190,000 | $560k | −$87k | −$415k | −$199k | −$124k | $0 | −$266k | $1.5M |
 | 2 | 550,000 | 970,000 | $4.9M | −$891k | −$1.7M | −$440k | −$139k | −$441k | $1.3M | $2.8M |
