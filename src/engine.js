@@ -348,6 +348,8 @@
   // Linked inputs: a stronger product shows up as both more sign-ups and fewer leavers.
   // Gaussian copula with correlation rho between the shared "fit" factor and each linked input.
   const LINKED = { conv: +1, tRate: +1, chG: -1, chR: -1, chT: -1, refRate: +1 };
+  // Operational stress: heavier use, dearer trips, fewer free ambulances, busier peaks and costlier backup tend to come together.
+  const STRESS = { useMult: +1, tripMult: +1, ambAvail: -1, peak: +1, surgeX: +1, failed: +1 };
 
   function simulate(v, open, n, seed, rho) {
     n = n || 1000; rho = rho === undefined ? 0.5 : rho;
@@ -359,11 +361,12 @@
     const draws = keys.map(() => new Float64Array(n));
     const out = { be: new Float64Array(n), need: new Float64Array(n), a24: new Float64Array(n), a60: new Float64Array(n), seedOut: new Float64Array(n), lowRaised: new Float64Array(n), cash: [] };
     for (let i = 0; i < n; i++) {
-      const fit = normal(r);
+      const fit = normal(r), stress = normal(r);
       const w = Object.assign({}, v);
       keys.forEach((k, j) => {
         let z = normal(r);
         if (LINKED[k]) z = LINKED[k] * (rho * fit) + Math.sqrt(1 - rho * rho) * z;
+        else if (STRESS[k]) z = STRESS[k] * (rho * stress) + Math.sqrt(1 - rho * rho) * z;
         const u = ncdf(z);
         w[k] = tri(lo[k], v[k], hi[k], u);
         draws[j][i] = w[k];
