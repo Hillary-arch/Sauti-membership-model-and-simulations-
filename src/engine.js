@@ -50,7 +50,7 @@
     ['momoFee', 'Mobile money collection fee (%)', 2, 1, 3, 'Quoted', 's10', 0.5, 'Product'],
     ['failed', 'Payments that fail in a month (%)', 6, 3, 12, 'Estimate', 's10', 1, 'Product'],
     // usage and trips
-    ['uAdult', 'Trips per 1,000 paying adults a year', 16, 8, 30, 'Published', 's2', 1, 'Usage'],
+    ['uAdult', 'Trips per 1,000 paying adults a year, set well above recorded rates on purpose', 16, 8, 30, 'Estimate', 's2', 1, 'Usage'],
     ['uDep', 'Trips per 1,000 dependants a year (children, mothers, elderly)', 22, 10, 40, 'Estimate', 's3', 1, 'Usage'],
     ['useMult', 'Members call more than the general population (times)', 1.3, 1, 2.5, 'Estimate', 's2', 0.1, 'Usage'],
     ['tripMult', 'Trip cost multiplier on the tier figures', 1, 0.75, 1.35, 'Published', 's1', 0.05, 'Usage'],
