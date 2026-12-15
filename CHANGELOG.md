@@ -2,6 +2,14 @@
 
 How the Sauti membership model developed. Versions before 1.0 were built and reviewed outside this repository and are recorded here so that the full line of development is visible. From 1.0 onward each change has its own commit.
 
+## 1.9 (15 December 2026)
+Changes after a code-level audit of src/engine.js.
+- Break-even defined strictly: the first of six consecutive months with a positive operating result. The first positive month and the first of three in a row are also reported.
+- Sign-up allocation: saturation made explicit. Gross sign-ups are scaled by the share of the eligible pool not yet signed, and what remains is shared among open tiers by their remaining headroom, with shares summing to one. Results unchanged; the behaviour is now intended and documented rather than implicit.
+- Ambulance capacity enforced: each tier holds a share of the standard ambulances, growing slowly, of which only part are free, sized for the busiest hour. Trips beyond that go to backup at a higher cost, count as late, and raise leaving the following month.
+- Operational stress factor in the thousand runs: heavier use, dearer trips, fewer free ambulances, busier peaks, costlier backup and more failed payments move together.
+- The spread chart is labelled a ranking by squared rank correlation, not a formal variance decomposition.
+
 ## 1.8 (15 December 2026)
 Changes after a third review, of RESULTS.md.
 - Case roles stated: conservative is the downside, base the planning case, aggressive an upside and not a forecast.

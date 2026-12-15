@@ -8,13 +8,13 @@ Generated: 2026-12-15
 
 | Case | Break-even | Cash needed | Accounts m24 | People m24 | Accounts m60 | People m60 | Pre-seed lasts (runs) | Need, typical run | Need, 4 in 5 runs |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Conservative | Month 44 | $674k | 28,000 | 46,000 | 60,000 | 97,000 | 22% | $517k | $895k |
-| Base | Month 18 | $300k | 200,000 | 350,000 | 1,800,000 | 3,140,000 | 40% | $407k | $604k |
-| Aggressive | Month 14 | $275k | 550,000 | 970,000 | 3,490,000 | 6,110,000 | 41% | $408k | $591k |
+| Conservative | Month 44 | $674k | 28,000 | 46,000 | 60,000 | 97,000 | 20% | $519k | $943k |
+| Base | Month 18 | $300k | 200,000 | 350,000 | 1,690,000 | 2,960,000 | 40% | $417k | $650k |
+| Aggressive | Month 14 | $275k | 550,000 | 970,000 | 2,780,000 | 4,860,000 | 42% | $421k | $669k |
 
 ## Verification
 
-12 of 12 checks pass.
+15 of 15 checks pass.
 
 - PASS: The same inputs always give the same result
 - PASS: With no leaving and no ceiling, members equal everyone who joined
@@ -27,6 +27,9 @@ Generated: 2026-12-15
 - PASS: Reinvestment never adds more teams in a month than the hiring limit
 - PASS: With sign-ups held fixed, a higher price gives more cash
 - PASS: With price sensitivity on, a higher price brings fewer members
+- PASS: Break-even milestones come in order: first positive month, then three, then six in a row
+- PASS: All gross sign-ups are kept except the share removed by saturation
+- PASS: With unlimited ambulances no trip is late; with very few, trips are late and cost more
 - PASS: The probabilistic runs reproduce exactly from the same seed
 
 Consistency check against Hospital Sente: 367,291 sign-ups in four months against 370,000 reported (-0.7%). Not an independent validation, since the telco rate was set from the same figure.
@@ -35,17 +38,20 @@ Consistency check against Hospital Sente: 367,291 sign-ups in four months agains
 
 |  | Value |
 |---|---:|
-| First month covering all costs | Month 44 |
+| Break-even: first of six positive months in a row | Month 44 |
+| First positive month / first of three in a row | 44 / 44 |
 | Cash needed before then | $674k |
 | Paying accounts, month 24 | 28,000 |
 | People covered, month 24 | 46,000 |
 | Paying accounts, month 60 | 60,000 |
 | People covered, month 60 | 97,000 |
+| Trips served on time by contracted partners, month 24 / 36 / 60 | 100% / 100% / 100% |
+| Backup cost a month, month 60 | $0 |
 | Thousand runs: break-even month, 10th / 50th / 90th percentile | 16 / 30 / none |
-| Thousand runs: pre-seed lasts until the follow-on round | 22% |
-| Thousand runs: cash needed, typical / four in five / nine in ten | $517k / $895k / $1.3M |
+| Thousand runs: pre-seed lasts until the follow-on round | 20% |
+| Thousand runs: cash needed, typical / four in five / nine in ten | $519k / $943k / $1.3M |
 | Share of runs the single-case figure would carry | 66% |
-| Thousand runs: accounts at month 24, 10th / 50th / 90th | 23,000 / 42,000 / 75,000 |
+| Thousand runs: accounts at month 24, 10th / 50th / 90th | 23,000 / 42,000 / 78,000 |
 
 | Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result | Cash |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,17 +67,20 @@ Monthly figures: [results/conservative_monthly.csv](results/conservative_monthly
 
 |  | Value |
 |---|---:|
-| First month covering all costs | Month 18 |
+| Break-even: first of six positive months in a row | Month 18 |
+| First positive month / first of three in a row | 18 / 18 |
 | Cash needed before then | $300k |
 | Paying accounts, month 24 | 200,000 |
 | People covered, month 24 | 350,000 |
-| Paying accounts, month 60 | 1,800,000 |
-| People covered, month 60 | 3,140,000 |
-| Thousand runs: break-even month, 10th / 50th / 90th percentile | 11 / 19 / 24 |
+| Paying accounts, month 60 | 1,690,000 |
+| People covered, month 60 | 2,960,000 |
+| Trips served on time by contracted partners, month 24 / 36 / 60 | 100% / 100% / 78% |
+| Backup cost a month, month 60 | $55k |
+| Thousand runs: break-even month, 10th / 50th / 90th percentile | 14 / 19 / 26 |
 | Thousand runs: pre-seed lasts until the follow-on round | 40% |
-| Thousand runs: cash needed, typical / four in five / nine in ten | $407k / $604k / $729k |
-| Share of runs the single-case figure would carry | 32% |
-| Thousand runs: accounts at month 24, 10th / 50th / 90th | 110,000 / 190,000 / 320,000 |
+| Thousand runs: cash needed, typical / four in five / nine in ten | $417k / $650k / $780k |
+| Share of runs the single-case figure would carry | 31% |
+| Thousand runs: accounts at month 24, 10th / 50th / 90th | 120,000 / 200,000 / 320,000 |
 
 | Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result | Cash |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -79,7 +88,7 @@ Monthly figures: [results/conservative_monthly.csv](results/conservative_monthly
 | 2 | 200,000 | 350,000 | $1.6M | −$254k | −$744k | −$242k | −$117k | −$6486 | $268k | $1.3M |
 | 3 | 460,000 | 810,000 | $4.8M | −$837k | −$1.3M | −$430k | −$138k | −$621k | $1.4M | $2.8M |
 | 4 | 1,120,000 | 1,960,000 | $11.1M | −$2.4M | −$2.5M | −$810k | −$171k | −$1.5M | $3.6M | $6.4M |
-| 5 | 1,800,000 | 3,140,000 | $20.2M | −$4.6M | −$4.4M | −$1.3M | −$188k | −$2.9M | $6.7M | $13.1M |
+| 5 | 1,690,000 | 2,960,000 | $19.7M | −$4.9M | −$4.4M | −$1.3M | −$186k | −$2.7M | $6.3M | $12.6M |
 
 Monthly figures: [results/base_monthly.csv](results/base_monthly.csv)
 
@@ -102,25 +111,28 @@ Greater Kampala alone covers its costs from month 18 and needs $281k first.
 
 |  | Value |
 |---|---:|
-| First month covering all costs | Month 14 |
+| Break-even: first of six positive months in a row | Month 14 |
+| First positive month / first of three in a row | 14 / 14 |
 | Cash needed before then | $275k |
 | Paying accounts, month 24 | 550,000 |
 | People covered, month 24 | 970,000 |
-| Paying accounts, month 60 | 3,490,000 |
-| People covered, month 60 | 6,110,000 |
+| Paying accounts, month 60 | 2,780,000 |
+| People covered, month 60 | 4,860,000 |
+| Trips served on time by contracted partners, month 24 / 36 / 60 | 100% / 82% / 57% |
+| Backup cost a month, month 60 | $172k |
 | Thousand runs: break-even month, 10th / 50th / 90th percentile | 9 / 14 / 18 |
-| Thousand runs: pre-seed lasts until the follow-on round | 41% |
-| Thousand runs: cash needed, typical / four in five / nine in ten | $408k / $591k / $697k |
-| Share of runs the single-case figure would carry | 29% |
-| Thousand runs: accounts at month 24, 10th / 50th / 90th | 320,000 / 510,000 / 750,000 |
+| Thousand runs: pre-seed lasts until the follow-on round | 42% |
+| Thousand runs: cash needed, typical / four in five / nine in ten | $421k / $669k / $1.0M |
+| Share of runs the single-case figure would carry | 27% |
+| Thousand runs: accounts at month 24, 10th / 50th / 90th | 320,000 / 520,000 / 760,000 |
 
 | Year | Accounts | People covered | Revenue | Ambulances | Finding members | Team | Tech, overheads, tiers | Tax | Result | Cash |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 110,000 | 190,000 | $560k | −$87k | −$415k | −$199k | −$124k | $0 | −$266k | $1.5M |
 | 2 | 550,000 | 970,000 | $4.9M | −$891k | −$1.7M | −$440k | −$139k | −$441k | $1.3M | $2.8M |
-| 3 | 1,540,000 | 2,690,000 | $14.4M | −$3.3M | −$3.1M | −$1.0M | −$184k | −$2.0M | $4.8M | $7.6M |
-| 4 | 2,520,000 | 4,420,000 | $27.6M | −$6.5M | −$5.8M | −$1.8M | −$216k | −$4.0M | $9.3M | $16.9M |
-| 5 | 3,490,000 | 6,110,000 | $42.0M | −$9.7M | −$8.7M | −$2.6M | −$263k | −$6.2M | $14.6M | $31.5M |
+| 3 | 1,500,000 | 2,630,000 | $14.3M | −$3.4M | −$3.1M | −$1.0M | −$184k | −$2.0M | $4.7M | $7.5M |
+| 4 | 2,180,000 | 3,820,000 | $25.1M | −$6.9M | −$5.7M | −$1.7M | −$207k | −$3.2M | $7.5M | $15.0M |
+| 5 | 2,780,000 | 4,860,000 | $34.6M | −$9.7M | −$8.6M | −$2.2M | −$237k | −$4.2M | $9.7M | $24.7M |
 
 Monthly figures: [results/aggressive_monthly.csv](results/aggressive_monthly.csv)
 
