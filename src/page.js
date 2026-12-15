@@ -181,6 +181,21 @@
     $('yr').innerHTML = '<thead><tr><th>Year</th><th>Accounts, year end</th><th>People covered</th><th>Revenue</th><th>Ambulances</th><th>Finding members</th><th>Team</th><th>Tech and overheads</th><th>Tier launches</th><th>Tax</th><th>Result</th><th>Cash, year end</th></tr></thead><tbody>' +
       ys.map(y => `<tr><td>${y[0]}</td><td>${rnd(y[1])}</td><td>${rnd(y[2])}</td><td>${usd(y[3])}</td>${y.slice(4, 10).map(v => `<td>${v ? usd(-v) : '$0'}</td>`).join('')}<td>${usd(y[10])}</td><td>${usd(y[11])}</td></tr>`).join('') + '</tbody>';
   }
+  function worth(res) {
+    const R = res.R, pk = [12, 18, 24, 36, 60].map(t => R[t - 1]);
+    const val = x => x.rev * 12 * V.multiple;
+    let stakeAfter = V.seedStake / 100;
+    if (V.r2On && V.r2Month <= T) { const pre = val(R[V.r2Month - 1]); stakeAfter = stakeAfter * pre / (pre + V.r2Amt); }
+    const stake = x => (V.r2On && x.t >= V.r2Month ? stakeAfter : V.seedStake / 100);
+    const rows = [
+      ['Revenue a year at that month\'s rate', x => usd(x.rev * 12)],
+      [`Value at ${V.multiple} times revenue`, x => usd(val(x))],
+      [`Seed investors' share${V.r2On ? ', after the follow-on round' : ''}`, x => (stake(x) * 100).toFixed(1) + '%'],
+      ['Value of that share', x => usd(val(x) * stake(x))],
+      [`Multiple on the $${int(V.fund)} seed`, x => (val(x) * stake(x) / V.fund).toFixed(1) + '×'],
+    ];
+    $('worth').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  }
   function unit(res) {
     const tripGK = (V.trip_tier1 !== undefined ? V.trip_tier1 : M.AREAS[0].trip) * V.tripMult / V.fx;
     const cost = res.tripsPerAcctYr / 12 * tripGK * (1 + V.co / 100 * V.coc / 100);
@@ -235,7 +250,7 @@
     $('o_a24').textContent = 'about ' + rnd(R[23].accts); $('o_l24').textContent = 'about ' + rnd(R[23].lives);
     $('o_a60').textContent = 'about ' + rnd(R[T - 1].accts); $('o_l60').textContent = 'about ' + rnd(R[T - 1].lives);
     $('o_telco').textContent = V.tOn ? `The telco channel goes live in month ${V.tStart} and accounts for ${Math.round(R[23].aT / R[23].accts * 100)}% of accounts at month 24.` : '';
-    funnel(RES); cities(RES); engineText(RES); drawMem(); tornado(RES); grid(); ops(RES); funding(RES); unit(RES); monthly(RES);
+    funnel(RES); cities(RES); engineText(RES); drawMem(); tornado(RES); grid(); ops(RES); funding(RES); worth(RES); unit(RES); monthly(RES);
     try { history.replaceState(null, '', '#c=' + encode()); } catch (e) { /* framed view */ }
     clearTimeout(mcT); $('mcnote').textContent = 'Running a thousand cases…'; mcT = setTimeout(mc, 150);
   }

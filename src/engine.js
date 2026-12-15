@@ -105,6 +105,8 @@
     ['reinv', 'Reinvest surplus cash in field teams (1 = yes)', 1, 1, 1, 'Decision', '', 1, 'Finance'],
     ['buffer', 'Cash kept in reserve, in months of running costs', 6, 6, 6, 'Decision', '', 1, 'Finance'],
     ['reinvPace', 'Share of the surplus above the reserve spent each month (%)', 10, 10, 10, 'Decision', '', 1, 'Finance'],
+    ['seedStake', 'Share of the company sold in the seed (%)', 5, 5, 5, 'Decision', '', 0.5, 'Finance'],
+    ['multiple', 'Valuation as a multiple of annual revenue', 3, 2, 5, 'Estimate', '', 0.5, 'Finance'],
     ['tax', 'Corporate income tax (%)', 30, 30, 30, 'Quoted', '', 1, 'Finance'],
     ['fund', 'Seed round ($)', 315000, 315000, 315000, 'Quoted', '', 5000, 'Finance'],
   ];

@@ -19,6 +19,7 @@ Members pay a small monthly fee for an individual or household plan. When an eme
 - **Price sensitivity** of sign-ups, so a dearer plan wins fewer members.
 - **Member usage uplift**: members call somewhat more than the general population once the trip is prepaid.
 - **Ambulance check** against the 454 ambulances in Uganda.
+- **Investor view** of revenue, valuation and the seed stake after the follow-on round.
 - **Excel export** of whatever case is on screen.
 
 Every input carries its value, the range used in the runs, an evidence grade and a source.
