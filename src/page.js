@@ -270,6 +270,13 @@
       <div><b>${Math.round(seedOK * 100)}%</b><span>of runs ${V.r2On ? `keep the $${int(V.fund)} pre-seed going until the follow-on round in month ${V.r2Month}, and every run that gets there is carried by it` : `reach break-even on the $${int(V.fund)} pre-seed`}. The typical run needs about ${usd(q(sim.need, .5))} before it covers its costs, and a pre-seed of ${usd(q(sim.need, .8))} would carry four runs in five.</span></div>
       <div><b>${kf(q(sim.a24, .5))}</b><span>paying accounts at month 24 in the typical run, covering about ${kf(q(sim.a24, .5) * RES.livesPerAcct)} people once household dependants are counted, with four in five between ${kf(q(sim.a24, .1))} and ${kf(q(sim.a24, .9))} accounts. By month 60 the typical run holds ${kf(q(sim.a60, .5))} accounts. Ambulance use is counted for every person covered, dependants included.</span></div>`;
     $('mcnote').textContent = `A run here means the whole five-year model recalculated once, with each uncertain input drawn at random from within its range in the assumptions table. This is the ${M.SCENARIOS[SC].label.toLowerCase()} case${V.tOn ? ', telco channel included' : ''}.`;
+    const fmtNeed = p => usd(q(sim.need, p));
+      $('raise').innerHTML = '<thead><tr><th>Cash needed before the business covers its costs</th><th>Amount</th><th>Share of runs it carries</th></tr></thead><tbody>' + [
+        ['Single case on screen, every input at its most likely value', usd(RES.need), Math.round(Array.from(sim.need).filter(x => x <= RES.need).length / sim.n * 100) + '%'],
+        ['Typical run (median)', fmtNeed(.5), '50%'],
+        ['Four runs in five (80th percentile), the stress-tested figure to raise on', fmtNeed(.8), '80%'],
+        ['Nine runs in ten (90th percentile)', fmtNeed(.9), '90%'],
+      ].map(r => `<tr><td style="white-space:normal">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') + '</tbody>';
     const dv = M.drivers(sim, 'need').slice(0, 10), mx = dv[0] ? dv[0].share : 1;
     $('drv').innerHTML = dv.map(d => `<div class="tr"><span>${esc(LABEL[d.k])}</span><div class="bar2 one"><i style="width:${d.share / mx * 100}%"></i></div><span>${Math.round(d.share * 100)}%</span></div>`).join('');
   }

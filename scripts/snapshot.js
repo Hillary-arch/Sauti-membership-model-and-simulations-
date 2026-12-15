@@ -48,7 +48,8 @@ for (const name of ['conservative', 'base', 'aggressive']) {
     ['Paying accounts, month 60', rnd(R[T - 1].accts)], ['People covered, month 60', rnd(R[T - 1].lives)],
     ['Thousand runs: break-even month, 10th / 50th / 90th percentile', [q(sim.be, .1), q(sim.be, .5), q(sim.be, .9)].map(b => b >= 99 ? 'none' : b).join(' / ')],
     ['Thousand runs: pre-seed lasts until the follow-on round', Math.round(seedOK * 100) + '%'],
-    ['Thousand runs: cash needed, typical / four in five', usd(q(sim.need, .5)) + ' / ' + usd(q(sim.need, .8))],
+    ['Thousand runs: cash needed, typical / four in five / nine in ten', usd(q(sim.need, .5)) + ' / ' + usd(q(sim.need, .8)) + ' / ' + usd(q(sim.need, .9))],
+    ['Share of runs the single-case figure would carry', Math.round(Array.from(sim.need).filter(x => x <= r.need).length / sim.n * 100) + '%'],
     ['Thousand runs: accounts at month 24, 10th / 50th / 90th', [q(sim.a24, .1), q(sim.a24, .5), q(sim.a24, .9)].map(rnd).join(' / ')],
   ]), '');
   const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, rnd(a[11].accts), rnd(a[11].lives), usd(S('rev')), usd(-(S('tripCost') + S('retain'))), usd(-S('acqC')), usd(-S('team')), usd(-(S('techC') + S('ovh') + S('cityC'))), usd(-S('tx')), usd(S('p')), usd(a[11].cash)]; });
