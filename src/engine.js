@@ -40,6 +40,7 @@
     // product
     ['price', 'Individual plan per month (Shs)', 3700, 3700, 3700, 'Published', 's4', 100, 'Product'],
     ['hhPrice', 'Household plan per month (Shs)', 9000, 9000, 9000, 'Estimate', 's4', 500, 'Product'],
+    ['elas', 'Price sensitivity of sign-ups (1 = a 10% higher price brings 10% fewer)', 0.6, 0.3, 1, 'Estimate', 's4', 0.1, 'Product'],
     ['hhShare', 'Accounts on the household plan (%)', 30, 15, 45, 'Estimate', '', 1, 'Product'],
     ['hhLives', 'People covered by a household account, payer included (spouses pay their own)', 3.5, 2.5, 4.5, 'Estimate', 's8', 0.5, 'Product'],
     ['fx', 'Exchange rate (Shs per $)', 3800, 3800, 3800, 'Published', '', 50, 'Product'],
@@ -165,6 +166,8 @@
     const net = avgPrice / v.fx / (1 + v.vat / 100) * (1 - v.momoFee / 100 - v.failed / 100);
     const livesPerAcct = (1 - v.hhShare / 100) + v.hhShare / 100 * v.hhLives;
     const tripsPerAcctYr = ((1 - v.hhShare / 100) * v.uAdult + v.hhShare / 100 * (v.uAdult + (v.hhLives - 1) * v.uDep)) / 1000;
+    // sign-up rates were judged at Shs 3,700; other prices move them by the price sensitivity
+    const priceMult = Math.pow(3700 / Math.max(1, v.price), v.elas);
     const R = keep ? [] : null;
     let cum = 0, low = 0, carry = 0, be = null, prevTotal = 0, peakNeedMonth = 0, prevCost = 0, prevTeams = v.t1, seedOut = null, lowRaised = Infinity;
     let totals = { rev: 0 };
@@ -192,9 +195,9 @@
       prevTeams = teams;
       let walletsOpen = 0;
       for (let a = 0; a < A; a++) { const om = open[areas[a].id]; if (om && t >= om) walletsOpen += areas[a].pop * v.adult / 100 * v.momo / 100; }
-      const gGross = teams * v.gpw * 52 / 12 * v.attend * v.conv / 100;
+      const gGross = teams * v.gpw * 52 / 12 * v.attend * v.conv / 100 * priceMult;
       const rGross = prevTotal * v.refRate / 100;
-      const tGross = telcoAt(v, t, walletsOpen);
+      const tGross = telcoAt(v, t, walletsOpen) * priceMult;
       const gross = [gGross, rGross, tGross];
       // 3. allocate to open areas by remaining headroom
       let capOpen = 0; const head = new Array(A).fill(0); let openCount = 0;
@@ -264,7 +267,7 @@
         pre, tx, p, cum, cash: raised(v, t) + cum, byArea: accts.slice(),
       });
     }
-    return { R, be, need: -low, needMonth: peakNeedMonth, seedOut, lowRaised, cum, net, livesPerAcct, tripsPerAcctYr, caps };
+    return { priceMult, R, be, need: -low, needMonth: peakNeedMonth, seedOut, lowRaised, cum, net, livesPerAcct, tripsPerAcctYr, caps };
   }
 
   /* --------------------------------------------------------------- market */
@@ -391,9 +394,10 @@
     { const a = scenario('aggressive'); const r = run(a.v, a.open); let bad = 0; for (let i = 1; i < T; i++) if (r.R[i].extra > 0 && r.R[i].teams - r.R[i - 1].teams > a.v.maxHire) bad++; ok('Reinvestment never adds more teams in a month than the hiring limit', bad === 0); }
     // 8 monotonic in price (more price, more cash, all else equal)
     {
-      const lo = run(Object.assign({}, b.v, { price: 3000 }), b.open).cum, hi = run(Object.assign({}, b.v, { price: 4500 }), b.open).cum;
-      ok('A higher price gives more cash when nothing else changes', hi > lo);
+      const lo = run(Object.assign({}, b.v, { price: 3000, elas: 0 }), b.open).cum, hi = run(Object.assign({}, b.v, { price: 4500, elas: 0 }), b.open).cum;
+      ok('With sign-ups held fixed, a higher price gives more cash', hi > lo);
     }
+    { const lo = run(Object.assign({}, b.v, { price: 3000, elas: 1 }), b.open).R[23].accts, hi = run(Object.assign({}, b.v, { price: 4500, elas: 1 }), b.open).R[23].accts; ok('With price sensitivity on, a higher price brings fewer members', hi < lo); }
     // 9 seeded runs reproduce
     {
       const a = simulate(b.v, b.open, 50, 7), c = simulate(b.v, b.open, 50, 7);
@@ -408,7 +412,7 @@
     // all wallets in the country and run the telco channel alone with every tier open.
     const open = { tier1: 1, tier2: 1, tier3: 1, tier4: 1 };
     const wallets = AREAS.reduce((s, a) => s + a.pop, 0) * BASE.adult / 100 * BASE.momo / 100;
-    const v = Object.assign({}, BASE, { t1: 0, t6: 0, t12: 0, t24: 0, t60: 0, refRate: 0, reinv: 0, cityLaunch: 0, cityOps: 0, tOn: 1, tStart: 1, tRamp: 1, tRate: 92500 / wallets * 100, price: 1000, hhShare: 0 });
+    const v = Object.assign({}, BASE, { t1: 0, t6: 0, t12: 0, t24: 0, t60: 0, refRate: 0, reinv: 0, cityLaunch: 0, cityOps: 0, tOn: 1, tStart: 1, tRamp: 1, tRate: 92500 / wallets * 100, price: 1000, hhShare: 0, elas: 0 });
     const r = run(v, open);
     const joined4 = r.R.slice(0, 4).reduce((s, x) => s + x.newT, 0);
     return { joined4, members4: r.R[3].accts };
