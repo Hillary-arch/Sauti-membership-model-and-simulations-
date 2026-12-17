@@ -132,7 +132,7 @@ figure{margin:10px 0 18px}figcaption{font-size:15px;font-weight:600;margin-botto
   <p>We assess the drivers in two ways. The first uses the thousand runs, in which all uncertain inputs vary together, and ranks each input by its association with the cash needed. The second varies one input at a time across its range with all others fixed. Conclusions supported by both are robust.</p>
   <h3>What drives the spread across the thousand runs</h3>
   <div class="torn" id="drv"></div>
-  <p class="note">Squared rank correlation between each input and the cash needed across the runs, scaled to add up to 100%. It ranks the inputs by how closely they move with the result. It is a ranking, not a formal split of the variance between inputs.</p>
+  <p class="note">Squared Spearman rank correlation between each input and cash needed across runs, scaled to sum to 100%. The measure ranks inputs by association and makes no formal split of the variance.</p>
   <h3>One input at a time</h3>
   <div class="torn" id="torn"></div>
   <p class="note">Cash after five years with one input at the low end of its range (grey) and the high end (black). The red line marks the current case and the right-hand figure is the full swing.</p>
