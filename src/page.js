@@ -209,7 +209,7 @@
     txt += lowB.cash >= 0 ? `On the pre-seed alone, cash stays above ${usd(lowB.cash)}` : `On the pre-seed alone, cash runs out in month ${before.find(x => x.cash < 0).t}${V.r2On && before.find(x => x.cash < 0).t < V.r2Month ? ', before the next round. The pre-seed must be larger, early hiring slower or the round earlier' : ' and further funding is needed'}`;
     if (atR2) txt += `. At the round the service has about ${rnd(atR2.accts)} paying accounts and revenue of about ${usd(atR2.rev)} a month.`;
     else txt += '.';
-    txt += ` Grant funding for the Mukono public programme sits in separate accounts and is left out of these figures.`;
+    txt += ` Grant funding for the Mukono public programme is held in separate accounts and excluded here.`;
     $('fundp').textContent = txt;
     const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, a[11].accts, a[11].lives, S('rev'), S('tripCost') + S('retain'), S('acqC'), S('team'), S('techC') + S('ovh'), S('cityC'), S('tx'), S('p'), a[11].cash]; });
     $('yr').innerHTML = '<thead><tr><th>Year</th><th>Accounts, year end</th><th>People covered</th><th>Revenue</th><th>Ambulances</th><th>Finding members</th><th>Team</th><th>Tech and overheads</th><th>Tier launches</th><th>Tax</th><th>Result after tax</th><th>Cash, year end</th></tr></thead><tbody>' +
