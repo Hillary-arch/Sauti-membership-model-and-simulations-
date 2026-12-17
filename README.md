@@ -6,7 +6,7 @@ A five-year financial model of a prepaid ambulance membership in Uganda, paid th
 
 ## What it does
 
-Members pay a small monthly fee for an individual or household plan. When an emergency happens, Sauti triages the call and sends a contracted ambulance to the nearest capable hospital. The model follows that business month by month for 60 months and answers three questions: when does it cover its costs, how much money does it need first, and how likely is that across the uncertainty in our assumptions.
+Members pay a small monthly fee for an individual or household plan. When an emergency happens, Sauti triages the call and sends a contracted ambulance to the nearest capable hospital. The model follows that business month by month for 60 months and answers three questions: when the service covers its costs, how much money it needs first and how likely that is across the uncertainty in our assumptions.
 
 - **Market funnel** from the 2024 census down to the cities served (TAM, SAM, SOM), with no ceiling on how many join.
 - **Tiered rollout** from greater Kampala (Kampala, Wakiso, Mukono) to the large cities, the towns and rural Uganda, with trips priced by distance to the nearest facility.
