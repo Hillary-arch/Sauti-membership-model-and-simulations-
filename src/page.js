@@ -133,7 +133,7 @@
   function engineText(res) {
     const R = res.R, m = R[23], z = R[T - 1];
     const perTeam = V.gpw * 52 / 12 * V.attend * V.conv / 100;
-    let t = `By month 24 this case runs ${m.teams} field teams, each holding about ${V.gpw} gatherings a week before about ${V.attend} people, of whom ${V.conv}% sign up. One team therefore brings in about ${int(perTeam)} members a month, and counting its pay and the cost of each gathering every member it signs costs about $${cacGather(V).toFixed(2)}. Referrals from existing members add about ${int(m.newR)} a month at that point`;
+    let t = `At month 24 the case runs ${m.teams} field teams. Each holds about ${V.gpw} gatherings a week with about ${V.attend} people, of whom ${V.conv}% sign up. One team brings in about ${int(perTeam)} members a month, at about $${cacGather(V).toFixed(2)} per member including pay and gathering costs. Referrals add about ${int(m.newR)} a month at that point`;
     t += V.tOn ? `, and the telco channel, live from month ${V.tStart} and at full pace ${V.tRamp} months later, signs up ${V.tRate}% of the active wallet holders in the open tiers each month, about ${int(m.newT)} people at month 24, at about $${V.tCac.toFixed(2)} each, though the telco keeps ${V.tShare}% of what those members pay.` : `, while the telco channel is switched off in this case.`;
     t += V.reinv ? ` Cash above a reserve of ${V.buffer} months of running costs is spent on more field teams, ${V.reinvPace}% of the surplus each month, which by month 60 funds ${int(z.extra)} teams beyond the plan.` : ` Surplus cash is not reinvested in this case.`;
     $('engineP').textContent = t;
