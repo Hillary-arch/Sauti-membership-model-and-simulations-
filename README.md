@@ -18,7 +18,7 @@ Members pay a small monthly fee for an individual or household plan. When an eme
 - **Conservative, base and aggressive cases**, each shareable as a link that carries every change.
 - **Price sensitivity** of sign-ups, so a dearer plan wins fewer members.
 - **Member usage uplift**: members call somewhat more than the general population once the trip is prepaid.
-- **Ambulance check** against the 454 ambulances in Uganda.
+- **Ambulance capacity** enforced at the busiest hour against the 276 standard ambulances in Uganda, with backup trips counted as late.
 - **Investor view** of revenue, valuation and the pre-seed stake after the follow-on round.
 - **Excel export** of whatever case is on screen.
 
