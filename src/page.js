@@ -206,7 +206,7 @@
     const atR2 = V.r2On ? R[V.r2Month - 2] : null;
     let txt = `Break-even is defined as the first of six consecutive months with a positive operating result and is reached with about ${res.be ? rnd(R[res.be - 1].accts) : '–'} paying accounts. The first positive month is ${month(res.be1)}, the first of three consecutive positive months ${month(res.be3)} and the first of six ${month(res.be6)}. Funding is staged. A pre-seed of $${int(V.fund)} covers the period from launch`;
     txt += V.r2On ? ` to a follow-on round of ${usd(V.r2Amt)} in month ${V.r2Month}, which funds growth. ` : `, with no further round in this case. `;
-    txt += lowB.cash >= 0 ? `On the pre-seed alone cash never falls below ${usd(lowB.cash)}` : `On the pre-seed alone the company runs out of cash in month ${before.find(x => x.cash < 0).t}, ${V.r2On && before.find(x => x.cash < 0).t < V.r2Month ? 'before the next round arrives, hence the pre-seed must be larger, the early hiring slower or the round earlier' : 'and needs more money'}`;
+    txt += lowB.cash >= 0 ? `On the pre-seed alone, cash stays above ${usd(lowB.cash)}` : `On the pre-seed alone, cash runs out in month ${before.find(x => x.cash < 0).t}${V.r2On && before.find(x => x.cash < 0).t < V.r2Month ? ', before the next round. The pre-seed must be larger, early hiring slower or the round earlier' : ' and further funding is needed'}`;
     if (atR2) txt += `. By the time the round arrives the service has about ${rnd(atR2.accts)} paying accounts and brings in about ${usd(atR2.rev)} a month, which is the traction the round is raised on.`;
     else txt += '.';
     txt += ` Grant funding for the Mukono public programme sits in separate accounts and is left out of these figures.`;
