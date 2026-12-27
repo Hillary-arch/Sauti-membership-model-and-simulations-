@@ -84,7 +84,7 @@
   function drawMem() {
     if (!RES) return; const R = RES.R, mx = Math.max(...R.map(d => Math.max(d.lives, d.accts))) * 1.05 || 1;
     let { s, x, y } = frame($('mem'), 240, 0, mx, kf, 52);
-    const layers = [['aG', 'var(--s1)'], ['aR', 'var(--s2)'], ['aT', 'var(--s3)']];
+    const layers = [['aG', 'var(--s1)'], ['aR', 'var(--s2)'], ['aC', 'var(--s4)'], ['aS', 'var(--s5)'], ['aT', 'var(--s3)']];
     const base = R.map(() => 0);
     layers.forEach(([k, col]) => {
       const top = R.map((d, i) => base[i] + d[k]);
@@ -112,7 +112,7 @@
     ];
     if (V.maxPen < 100) rows.push([`Ceiling: the ${V.maxPen}% of them who would ever join`, big(mk.ceiling), big(mk.ceiling * lpa), rev(mk.ceiling)]);
     rows.push(['SOM: won by month 24', rnd(R[23].accts), rnd(R[23].lives), rev(R[23].accts)], ['SOM: won by month 60', rnd(R[T - 1].accts), rnd(R[T - 1].lives), rev(R[T - 1].accts)]);
-    $('funnel').innerHTML = '<thead><tr><th></th><th>Paying adults</th><th>People covered</th><th>Revenue a year</th></tr></thead><tbody>' +
+    $('funnel').innerHTML = '<thead><tr><th></th><th>Paying adults</th><th>People included</th><th>Revenue a year</th></tr></thead><tbody>' +
       rows.map(r => `<tr${r[0].startsWith('TAM') || r[0].startsWith('SAM') ? ' class="tot"' : ''}><td style="white-space:normal">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') + '</tbody>';
   }
   function cities(res) {
@@ -135,10 +135,13 @@
     const perTeam = V.gpw * 52 / 12 * V.attend * V.conv / 100;
     let t = `At month 24 the case runs ${m.teams} field teams. Each holds about ${V.gpw} gatherings a week with about ${V.attend} people, of whom ${V.conv}% sign up. One team brings in about ${int(perTeam)} members a month, at about $${cacGather(V).toFixed(2)} per member including pay and gathering costs. Referrals add about ${int(m.newR)} a month at that point`;
     t += V.tOn ? `, and the telco channel, live from month ${V.tStart} and at full pace ${V.tRamp} months later, signs up ${V.tRate}% of the active wallet holders in the open tiers each month, about ${int(m.newT)} people at month 24, at about $${V.tCac.toFixed(2)} each, though the telco keeps ${V.tShare}% of what those members pay.` : `, while the telco channel is switched off in this case.`;
+    t += V.coOn ? ` Companies buy the yearly plan for their staff from month ${V.coStart}: about ${V.coDeals} contracts a month of about ${int(V.coStaff)} staff each, at a ${V.coDisc}% volume discount, which gives about ${rnd(m.aC)} staff accounts at month 24.` : '';
+    t += V.spon ? ` Churches, companies and Ugandans abroad sponsor about ${int(V.spon)} households a month. They are counted apart, about ${rnd(m.aS)} at month 24, because a sponsored household says nothing about willingness to pay.` : '';
+    t += ` ${V.annual}% of accounts pay Shs ${int(V.price * V.annMonths)} once a year, which gives them one chance a year to lapse instead of twelve, and ${V.renew}% of those renew.`;
     t += V.reinv ? ` Cash above a reserve of ${V.buffer} months of running costs is spent on more field teams, ${V.reinvPace}% of the surplus each month, which by month 60 funds ${int(z.extra)} teams beyond the plan.` : ` Surplus cash is not reinvested in this case.`;
     $('engineP').textContent = t;
   }
-  const TOR_KEYS = () => M.UNCERTAIN.filter(k => V.tOn || !['tRamp', 'tVol', 'tShare', 'tCac', 'chT'].includes(k));
+  const TOR_KEYS = () => M.activeUncertain(V);
   function tornado(res) {
     const base = res.cum;
     const rows = TOR_KEYS().map(k => {
@@ -182,20 +185,21 @@
       ['Ambulance trips per account', x => per(x, y => y.tripCost + y.retain)],
       ['Dispatch, clinicians and support per account', x => per(x, y => y.team - (V.core + V.coreStep * y.accts / 100000))],
       ['Finding members per account', x => per(x, y => y.acqC)],
+      ['Responders and clinician line per account', x => per(x, y => y.careC)],
       ['Management, technology and office per account', x => per(x, y => V.core + V.coreStep * y.accts / 100000 + y.techC + y.ovh + y.cityC)],
-      ['Contribution per account a month: revenue less ambulance trips and finding members', x => per(x, y => y.rev - y.tripCost - y.retain - y.acqC)],
+      ['Contribution per account a month: revenue less ambulance trips, responders, clinician line and finding members', x => per(x, y => y.rev - y.tripCost - y.retain - y.acqC - y.careC)],
       ['Operating result per account a month: after every cost of the company', x => per(x, y => y.pre)],
-      ['People covered per account', x => x.accts ? (x.lives / x.accts).toFixed(2) : '–'],
-      ['Ambulance trips a year per 1,000 people covered', x => x.lives ? (x.trips * 12 / x.lives * 1000).toFixed(1) : '–'],
-      ['Ambulance cost per person covered a month', x => x.lives ? '$' + ((x.tripCost + x.retain) / x.lives).toFixed(2) : '–'],
-      ['All costs per person covered a month', x => x.lives ? '$' + ((x.rev - x.pre) / x.lives).toFixed(2) : '–'],
+      ['People included per account', x => x.accts ? (x.lives / x.accts).toFixed(2) : '–'],
+      ['Ambulance trips a year per 1,000 people included', x => x.lives ? (x.trips * 12 / x.lives * 1000).toFixed(1) : '–'],
+      ['Ambulance cost per person included a month', x => x.lives ? '$' + ((x.tripCost + x.retain) / x.lives).toFixed(2) : '–'],
+      ['All costs per person included a month', x => x.lives ? '$' + ((x.rev - x.pre) / x.lives).toFixed(2) : '–'],
     ];
     $('kla').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr${l.startsWith('Operating') ? ' class="tot"' : ''}><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
     $('klaP').textContent = `On its own, greater Kampala ${r.be ? `covers all its costs from month ${r.be}` : 'does not cover its costs within five years'}, needs ${usd(r.need)} before then and holds about ${rnd(r.R[23].accts)} paying accounts by month 24. The figure to prove in the pilot is the contribution per account: revenue of about $${(r.R[23].rev / r.R[23].accts).toFixed(2)} a month against an ambulance cost of about $${((r.R[23].tripCost + r.R[23].retain) / r.R[23].accts).toFixed(2)} per account at month 24.`;
   }
   function ops(res) {
     const pk = [6, 12, 24, 36, 48, 60].map(t => res.R[t - 1]);
-    const rows = [['Paying accounts', x => rnd(x.accts)], ['People covered', x => rnd(x.lives)], ['Tiers open', x => x.open], ['Field teams, reinvestment included', x => x.teams], ['Gatherings held a month', x => int(x.teams * V.gpw * 52 / 12)], ['New members a month: gatherings', x => int(x.newG)], ['New members a month: referrals', x => int(x.newR)], ['New members a month: telco', x => int(x.newT)], ['Ambulance trips a month', x => int(x.trips)], ['Calls a day, with call-outs', x => x.cpd.toFixed(0)], ['Ambulances needed at the busiest hour', x => Math.ceil(x.cpd / V.tpa * V.peak)], ['Trips served on time by contracted partners', x => x.trips ? Math.round((1 - x.lateFrac) * 100) + '%' : '–'], ['Trips beyond partner capacity, sent to backup and late', x => int(x.late)], ['Extra cost of backup trips a month', x => usd(x.surgeC)], ['Dispatchers, around the clock', x => x.disp], ['Triage clinicians', x => x.clin], ['Support agents', x => x.sup], ['Running costs a month', x => usd(x.team + x.techC + x.ovh + x.cityC + x.retain)]];
+    const rows = [['Paying accounts', x => rnd(x.accts)], ['People included', x => rnd(x.lives)], ['Tiers open', x => x.open], ['Field teams, reinvestment included', x => x.teams], ['Gatherings held a month', x => int(x.teams * V.gpw * 52 / 12)], ['New members a month: gatherings', x => int(x.newG)], ['New members a month: referrals', x => int(x.newR)], ['New members a month: telco', x => int(x.newT)], ['New company contracts a month', x => x.deals], ['New staff accounts a month: companies', x => int(x.newC)], ['Sponsored households, counted apart', x => rnd(x.aS)], ['Responder call-outs a month', x => int(x.frResp)], ['Calls to the clinician line a month', x => int(x.nurseCalls)], ['Ambulance trips a month', x => int(x.trips)], ['Calls a day, with call-outs', x => x.cpd.toFixed(0)], ['Ambulances needed at the busiest hour', x => Math.ceil(x.cpd / V.tpa * V.peak)], ['Trips served on time by contracted partners', x => x.trips ? Math.round((1 - x.lateFrac) * 100) + '%' : '–'], ['Trips beyond partner capacity, sent to backup and late', x => int(x.late)], ['Extra cost of backup trips a month', x => usd(x.surgeC)], ['Dispatchers, around the clock', x => x.disp], ['Triage clinicians', x => x.clin], ['Support agents', x => x.sup], ['Running costs a month', x => usd(x.team + x.techC + x.ovh + x.cityC + x.retain + x.careC)]];
     $('ops').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
   function funding(res) {
@@ -211,9 +215,9 @@
     else txt += '.';
     txt += ` Grant funding for the Mukono public programme is held in separate accounts and excluded here.`;
     $('fundp').textContent = txt;
-    const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, a[11].accts, a[11].lives, S('rev'), S('tripCost') + S('retain'), S('acqC'), S('team'), S('techC') + S('ovh'), S('cityC'), S('tx'), S('p'), a[11].cash]; });
-    $('yr').innerHTML = '<thead><tr><th>Year</th><th>Accounts, year end</th><th>People covered</th><th>Revenue</th><th>Ambulances</th><th>Finding members</th><th>Team</th><th>Tech and overheads</th><th>Tier launches</th><th>Tax</th><th>Result after tax</th><th>Cash, year end</th></tr></thead><tbody>' +
-      ys.map(y => `<tr><td>${y[0]}</td><td>${rnd(y[1])}</td><td>${rnd(y[2])}</td><td>${usd(y[3])}</td>${y.slice(4, 10).map(v => `<td>${v ? usd(-v) : '$0'}</td>`).join('')}<td>${usd(y[10])}</td><td>${usd(y[11])}</td></tr>`).join('') + '</tbody>';
+    const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, a[11].accts, a[11].lives, S('rev'), S('tripCost') + S('retain'), S('careC'), S('acqC'), S('team'), S('techC') + S('ovh'), S('cityC'), S('tx'), S('p'), a[11].cash]; });
+    $('yr').innerHTML = '<thead><tr><th>Year</th><th>Accounts, year end</th><th>People included</th><th>Revenue</th><th>Ambulances</th><th>Responders and clinician line</th><th>Finding members</th><th>Team</th><th>Tech and overheads</th><th>Tier launches</th><th>Tax</th><th>Result after tax</th><th>Cash, year end</th></tr></thead><tbody>' +
+      ys.map(y => `<tr><td>${y[0]}</td><td>${rnd(y[1])}</td><td>${rnd(y[2])}</td><td>${usd(y[3])}</td>${y.slice(4, 11).map(v => `<td>${v ? usd(-v) : '$0'}</td>`).join('')}<td>${usd(y[11])}</td><td>${usd(y[12])}</td></tr>`).join('') + '</tbody>';
   }
   function worth(res) {
     const R = res.R, pk = [12, 18, 24, 36, 60].map(t => R[t - 1]);
@@ -232,27 +236,27 @@
     $('worth').innerHTML = '<thead><tr><th></th>' + pk.map(x => `<th>Month ${x.t}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${pk.map(x => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
   function unit(res) {
-    const tripGK = (V.trip_tier1 !== undefined ? V.trip_tier1 : M.AREAS[0].trip) * V.tripMult / V.fx * (1 + V.night / 100 * V.nightX / 100) * (1 + V.xfer / 100 * (V.xferX - 1));
-    const cost = res.tripsPerAcctYr / 12 * tripGK * (1 + V.co / 100 * V.coc / 100);
-    const life = c => { const q = 1 - Math.min(0.95, c / 100 * V.early), rc = Math.min(0.95, c / 100); return 1 + q + q * q + q * q * q / rc; };
-    const ch = [
-      ['Gatherings', res.net, V.chG, cacGather(V)],
-      ['Referrals', res.net, V.chR, V.refCost],
-      ['Telco', res.net * (1 - V.tShare / 100), V.chT, V.tCac],
-    ];
+    const tripGK = (V.trip_tier1 !== undefined ? V.trip_tier1 : M.AREAS[0].trip) * V.tripMult / V.fx * (1 + V.night / 100 * V.nightX / 100) * (1 + V.xfer / 100 * (V.xferX - 1)) * (1 + V.co / 100 * V.coc / 100);
+    const CH = res.CHS;
+    const life = c => { const q = 1 - c.early, rc = c.rate; return rc > 0 ? 1 + q + q * q + q * q * q / rc : Infinity; };
+    // responders and clinician line per account, from the calls each channel's accounts make
+    const care = c => (V.frOn ? c.trips / 12 * (1 + V.co / 100) * V.frShare / 100 * V.frPay / V.fx : 0) + (V.nurseOn ? V.nurse / 1000 * V.nurseCost : 0);
+    const cost = c => c.trips / 12 * tripGK * res.avoid + care(c);
+    const cac = [cacGather(V) + V.comm, V.refCost, V.tCac, V.coSale / Math.max(1, V.coStaff), V.sponCost];
+    const ch = M.CHN.map((n, i) => [n, CH[i], cac[i]]).filter((x, i) => (i !== 2 || V.tOn) && (i !== 3 || V.coOn) && (i !== 4 || V.spon));
     const rows = [
-      ['Revenue per account per month', c => '$' + c[1].toFixed(2)],
-      ['Ambulance cost per account per month, Kampala', () => '$' + cost.toFixed(2)],
-      ['Margin per account per month', c => '$' + (c[1] - cost).toFixed(2)],
-      ['Average membership, months', c => life(c[2]).toFixed(0)],
-      ['Margin over a membership', c => '$' + ((c[1] - cost) * life(c[2])).toFixed(2)],
-      ['Cost to win an account', c => '$' + c[3].toFixed(2)],
-      ['Margin per $1 spent winning it', c => ((c[1] - cost) * life(c[2]) / c[3]).toFixed(1)],
-      ['Months to earn back that cost', c => (c[3] / (c[1] - cost)).toFixed(1)],
+      ['Revenue per account per month', c => '$' + c[1].net.toFixed(2)],
+      ['Ambulance, responder and clinician cost per account per month, Kampala', c => '$' + cost(c[1]).toFixed(2)],
+      ['Margin per account per month', c => '$' + (c[1].net - cost(c[1])).toFixed(2)],
+      ['Average membership, months', c => life(c[1]).toFixed(0)],
+      ['Margin over a membership', c => '$' + ((c[1].net - cost(c[1])) * life(c[1])).toFixed(2)],
+      ['Cost to win an account', c => '$' + c[2].toFixed(2)],
+      ['Margin per $1 spent winning it', c => ((c[1].net - cost(c[1])) * life(c[1]) / c[2]).toFixed(1)],
+      ['Months to earn back that cost', c => (c[2] / (c[1].net - cost(c[1]))).toFixed(1)],
     ];
     $('unit').innerHTML = '<thead><tr><th></th>' + ch.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>' + rows.map(([l, f]) => `<tr><td>${l}</td>${ch.map(c => `<td>${f(c)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   }
-  const MONCOLS = [['Month', 't'], ['Tiers open', 'open'], ['Field teams', 'teams'], ['Of which from reinvestment', 'extra'], ['New, gatherings', 'newG'], ['New, referrals', 'newR'], ['New, telco', 'newT'], ['Accounts', 'accts'], ['People covered', 'lives'], ['Revenue $', 'rev'], ['Ambulance trips $', 'tripCost'], ['Ambulance retainers $', 'retain'], ['Finding members $', 'acqC'], ['Team $', 'team'], ['Technology $', 'techC'], ['Overheads $', 'ovh'], ['Tier launches $', 'cityC'], ['Tax $', 'tx'], ['Result $', 'p'], ['Cash $', 'cash']];
+  const MONCOLS = [['Month', 't'], ['Tiers open', 'open'], ['Field teams', 'teams'], ['Of which from reinvestment', 'extra'], ['New, gatherings', 'newG'], ['New, referrals', 'newR'], ['New, telco', 'newT'], ['New, company staff', 'newC'], ['New, sponsored', 'newS'], ['Accounts', 'accts'], ['Of which sponsored', 'aS'], ['People included', 'lives'], ['Revenue $', 'rev'], ['Ambulance trips $', 'tripCost'], ['Ambulance retainers $', 'retain'], ['Responders and clinician line $', 'careC'], ['Finding members $', 'acqC'], ['Team $', 'team'], ['Technology $', 'techC'], ['Overheads $', 'ovh'], ['Tier launches $', 'cityC'], ['Tax $', 'tx'], ['Result $', 'p'], ['Cash $', 'cash']];
   function monthly(res) {
     $('mon').innerHTML = '<thead><tr>' + MONCOLS.map(c => `<th>${c[0]}</th>`).join('') + '</tr></thead><tbody>' + res.R.map(x => '<tr>' + MONCOLS.map(c => `<td>${int(x[c[1]])}</td>`).join('') + '</tr>').join('') + '</tbody>';
   }
@@ -269,7 +273,7 @@
     const bl = b => b >= 99 ? 'beyond month 60' : 'month ' + b, base = RES.be;
     $('concl').innerHTML = `<div><b>${base ? 'Month ' + base : 'None in 60'}</b><span>is the start of the first six months in a row in which membership income covers every cost of running the service in this case. Across a thousand runs with the uncertain inputs varied, four in every five land between ${bl(q(sim.be, .1))} and ${bl(q(sim.be, .9))}, and ${Math.round(in24 * 100)}% do so within two years.</span></div>
       <div><b>${Math.round(seedOK * 100)}%</b><span>of runs ${V.r2On ? `keep the $${int(V.fund)} pre-seed going until the follow-on round in month ${V.r2Month}, and every run that gets there is carried by it` : `reach break-even on the $${int(V.fund)} pre-seed`}. The typical run needs about ${usd(q(sim.need, .5))} before it covers its costs, and a pre-seed of ${usd(q(sim.need, .8))} would carry four runs in five.</span></div>
-      <div><b>${kf(q(sim.a24, .5))}</b><span>paying accounts at month 24 in the typical run, covering about ${kf(q(sim.a24, .5) * RES.livesPerAcct)} people once household dependants are counted, with four in five between ${kf(q(sim.a24, .1))} and ${kf(q(sim.a24, .9))} accounts. By month 60 the typical run holds ${kf(q(sim.a60, .5))} accounts. Ambulance use is counted for every person covered, dependants included.</span></div>`;
+      <div><b>${kf(q(sim.a24, .5))}</b><span>accounts at month 24 in the typical run, including about ${kf(q(sim.a24, .5) * RES.livesPerAcct)} people once household dependants are counted, with four in five between ${kf(q(sim.a24, .1))} and ${kf(q(sim.a24, .9))} accounts. By month 60 the typical run holds ${kf(q(sim.a60, .5))} accounts. Ambulance use is counted for every person on an account, dependants included.</span></div>`;
     $('mcnote').textContent = `Each run recalculates the full five-year model with every uncertain input drawn from its range in the assumptions table. Case: ${M.SCENARIOS[SC].label.toLowerCase()}${V.tOn ? ', telco channel included' : ''}.`;
     const fmtNeed = p => usd(q(sim.need, p));
       $('raise').innerHTML = '<thead><tr><th>Cash needed before the business covers its costs</th><th>Amount</th><th>Share of runs it carries</th></tr></thead><tbody>' + [
@@ -291,7 +295,7 @@
     $('o_need').textContent = 'about ' + usd(RES.need);
     $('o_a24').textContent = 'about ' + rnd(R[23].accts); $('o_l24').textContent = 'about ' + rnd(R[23].lives);
     $('o_a60').textContent = 'about ' + rnd(R[T - 1].accts); $('o_l60').textContent = 'about ' + rnd(R[T - 1].lives);
-    $('o_telco').textContent = V.tOn ? `The telco channel goes live in month ${V.tStart} and accounts for ${Math.round(R[23].aT / R[23].accts * 100)}% of accounts at month 24.` : '';
+    $('o_telco').textContent = (V.coOn ? `Company staff make up ${Math.round(R[23].aC / R[23].accts * 100)}% of accounts at month 24. ` : '') + (V.tOn ? `The telco channel goes live in month ${V.tStart} and accounts for ${Math.round(R[23].aT / R[23].accts * 100)}% of accounts at month 24.` : '');
     funnel(RES); cities(RES); engineText(RES); drawMem(); tornado(RES); grid(); usageTable(); kampala(); ops(RES); funding(RES); worth(RES); unit(RES); monthly(RES);
     try { history.replaceState(null, '', '#c=' + encode()); } catch (e) { /* framed view */ }
     clearTimeout(mcT); $('mcnote').textContent = 'Running a thousand cases…'; mcT = setTimeout(mc, 150);
@@ -323,7 +327,7 @@
     try {
       const X = await loadXLSX(); const wb = X.utils.book_new(); const R = RES.R;
       const sum = [['Sauti membership model', M.SCENARIOS[SC].label + ' case'], ['Link to this case', PUBLIC_URL + '#c=' + encode()], [],
-        ['First month covering all costs', RES.be || 'none in 60'], ['Cash needed before then ($)', Math.round(RES.need)], ['Accounts at month 24', Math.round(R[23].accts)], ['People covered at month 24', Math.round(R[23].lives)], ['Accounts at month 60', Math.round(R[T - 1].accts)], ['People covered at month 60', Math.round(R[T - 1].lives)]];
+        ['First month covering all costs', RES.be || 'none in 60'], ['Cash needed before then ($)', Math.round(RES.need)], ['Accounts at month 24', Math.round(R[23].accts)], ['People included at month 24', Math.round(R[23].lives)], ['Accounts at month 60', Math.round(R[T - 1].accts)], ['People included at month 60', Math.round(R[T - 1].lives)]];
       if (SIM) { const q = (a, p) => M.quantile(a, p); sum.push([], ['Thousand runs'], ['Runs where the pre-seed lasts until the follow-on round (%)', Math.round(Array.from(SIM.seedOut).filter(x => x >= V.r2Month).length / SIM.n * 100)], ['Cash needed, typical run ($)', Math.round(q(SIM.need, .5))], ['Cash needed to cover four runs in five ($)', Math.round(q(SIM.need, .8))]); }
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(sum), 'Summary');
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['Group', 'Input', 'Value', 'Low', 'High', 'Evidence', 'Source']].concat(M.INPUTS.map(r => [r[8], r[1], V[r[0]], r[3], r[4], r[5], r[6] ? 'Source ' + r[6].slice(1) : '']))), 'Inputs');
@@ -346,9 +350,9 @@
     $('ext').textContent = `Airtel's Hospital Sente, sold to Airtel Money customers at Shs 1,000 a month, reached 370,000 clients in four months (source 11). With that pace expressed as a share of active wallets and the telco channel run alone at the same price, the model counts ${int(e.joined4)} people joining in four months, ${((e.joined4 / 370000 - 1) * 100).toFixed(1)}% from the reported figure, of whom ${rnd(e.members4)} are still paying at the end of month 4. This is a consistency check. The telco sign-up rate was set from the Hospital Sente figure, so reproducing it confirms the arithmetic and says nothing about predictive power. An independent test requires data the model has not seen, such as Hospital Sente's twelve-month retention, a second mobile money product or the Kampala pre-sale. None is available yet, and no published figures exist for membership won at gatherings.`;
     const pass = tests.filter(x => x.pass).length;
     const rows = [
-      ['Verification', `${tests.length} automated checks on the code: conservation of members, ceilings, closed tiers, price, reinvestment, hiring limit and reproducible runs. ${pass} of ${tests.length} pass, in this browser now and with node tests/verify.js.`, 'Complete'],
+      ['Verification', `${tests.length} automated checks on the code: conservation of members, ceilings, closed tiers, price, reinvestment, hiring limit, channels switched off, sponsored accounts kept apart, responders, yearly plan and reproducible runs. ${pass} of ${tests.length} pass, in this browser now and with node tests/verify.js.`, 'Complete'],
       ['External validation', `Benchmark: Airtel Hospital Sente, 370,000 sign-ups in four months (source 11). Model: ${int(e.joined4)}, an error of ${((e.joined4 / 370000 - 1) * 100).toFixed(1)}%. Not independent, since the telco rate was set from the same figure. No independent dataset yet.`, 'Not yet shown'],
-      ['Face validity', 'One written review received on 15 December 2026, its points and resulting changes listed in the changelog (version 1.6). Ambulance operator, investor and finance lead reviews planned.', 'Started'],
+      ['Face validity', 'Two written reviews received in December 2026. The second, an investor review drawing on Ambulex Solutions in Nairobi (source 14), led to version 2.0: a yearly plan, a clinician line, company staff memberships, sponsored households counted apart, open commissions for community channels, motorbike responders and a trip limit. Ambulance operator and finance lead reviews planned.', 'Started'],
       ['Calibration', 'Kampala pre-sale: attendance, sign-ups, cost per gathering and members still paying after three months, compared with the model. Then quarterly comparison of forecast and actual members, trips and cash.', 'Not started'],
     ];
     $('valtab').innerHTML = '<thead><tr><th>Test</th><th>Evidence</th><th>Status</th></tr></thead><tbody>' + rows.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]}</td></tr>`).join('') + '</tbody>';

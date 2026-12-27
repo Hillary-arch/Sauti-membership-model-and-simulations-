@@ -13,7 +13,7 @@ const rnd = n => { const a = Math.abs(n), r = a >= 1e5 ? Math.round(n / 1e4) * 1
 const q = (a, p) => M.quantile(a, p);
 const table = (head, rows) => ['| ' + head.join(' | ') + ' |', '|' + head.map((h, i) => i ? '---:' : '---').join('|') + '|'].concat(rows.map(r => '| ' + r.join(' | ') + ' |')).join('\n');
 
-const COLS = [['month', 't'], ['tiers_open', 'open'], ['field_teams', 'teams'], ['new_gatherings', 'newG'], ['new_referrals', 'newR'], ['new_telco', 'newT'], ['accounts', 'accts'], ['people_covered', 'lives'], ['trips', 'trips'], ['revenue_usd', 'rev'], ['ambulance_cost_usd', 'tripCost'], ['finding_members_usd', 'acqC'], ['team_usd', 'team'], ['technology_usd', 'techC'], ['overheads_usd', 'ovh'], ['tier_launches_usd', 'cityC'], ['tax_usd', 'tx'], ['result_usd', 'p'], ['cash_usd', 'cash']];
+const COLS = [['month', 't'], ['tiers_open', 'open'], ['field_teams', 'teams'], ['new_gatherings', 'newG'], ['new_referrals', 'newR'], ['new_telco', 'newT'], ['new_company_staff', 'newC'], ['new_sponsored', 'newS'], ['accounts', 'accts'], ['sponsored_accounts', 'aS'], ['people_included', 'lives'], ['trips', 'trips'], ['revenue_usd', 'rev'], ['ambulance_cost_usd', 'tripCost'], ['responders_clinician_usd', 'careC'], ['finding_members_usd', 'acqC'], ['team_usd', 'team'], ['technology_usd', 'techC'], ['overheads_usd', 'ovh'], ['tier_launches_usd', 'cityC'], ['tax_usd', 'tx'], ['result_usd', 'p'], ['cash_usd', 'cash']];
 
 fs.mkdirSync(path.join(root, 'results'), { recursive: true });
 const out = [];
@@ -45,8 +45,8 @@ for (const name of ['conservative', 'base', 'aggressive']) {
     ['Break-even: first of six positive months in a row', r.be ? 'Month ' + r.be : 'Not within 60 months'],
     ['First positive month / first of three in a row', (r.be1 || 'none') + ' / ' + (r.be3 || 'none')],
     ['Cash needed before then', usd(r.need)],
-    ['Paying accounts, month 24', rnd(R[23].accts)], ['People covered, month 24', rnd(R[23].lives)],
-    ['Paying accounts, month 60', rnd(R[T - 1].accts)], ['People covered, month 60', rnd(R[T - 1].lives)],
+    ['Accounts, month 24 (sponsored included)', rnd(R[23].accts)], ['People included, month 24', rnd(R[23].lives)],
+    ['Accounts, month 60 (sponsored included)', rnd(R[T - 1].accts)], ['People included, month 60', rnd(R[T - 1].lives)],
     ['Trips served on time by contracted partners, month 24 / 36 / 60', [23, 35, 59].map(i => R[i].trips ? Math.round((1 - R[i].lateFrac) * 100) + '%' : '–').join(' / ')],
     ['Backup cost a month, month 60', usd(R[T - 1].surgeC)],
     ['Paying accounts in the break-even month', r.be ? rnd(R[r.be - 1].accts) : '–'],
@@ -58,9 +58,9 @@ for (const name of ['conservative', 'base', 'aggressive']) {
     ['Share of runs the single-case figure would carry', Math.round(Array.from(sim.need).filter(x => x <= r.need).length / sim.n * 100) + '%'],
     ['Thousand runs: accounts at month 24, 10th / 50th / 90th', [q(sim.a24, .1), q(sim.a24, .5), q(sim.a24, .9)].map(rnd).join(' / ')],
   ]), '');
-  const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, rnd(a[11].accts), rnd(a[11].lives), usd(S('rev')), usd(-(S('tripCost') + S('retain'))), usd(-S('acqC')), usd(-S('team')), usd(-(S('techC') + S('ovh') + S('cityC'))), usd(-S('tx')), usd(S('p')), usd(a[11].cash)]; });
-  out.push(table(['Year', 'Accounts', 'People covered', 'Revenue', 'Ambulances', 'Finding members', 'Team', 'Tech, overheads, tiers', 'Tax', 'Result after tax', 'Cash'], ys), '');
-  const lowYr = ys.find(y => y[10].startsWith('−'));
+  const ys = [1, 2, 3, 4, 5].map(y => { const a = R.slice((y - 1) * 12, y * 12), S = f => a.reduce((z, x) => z + x[f], 0); return [y, rnd(a[11].accts), rnd(a[11].lives), usd(S('rev')), usd(-(S('tripCost') + S('retain'))), usd(-S('careC')), usd(-S('acqC')), usd(-S('team')), usd(-(S('techC') + S('ovh') + S('cityC'))), usd(-S('tx')), usd(S('p')), usd(a[11].cash)]; });
+  out.push(table(['Year', 'Accounts', 'People included', 'Revenue', 'Ambulances', 'Responders, clinician line', 'Finding members', 'Team', 'Tech, overheads, tiers', 'Tax', 'Result after tax', 'Cash'], ys), '');
+  const lowYr = ys.find(y => y[11].startsWith('−'));
   if (lowYr) out.push(`Cash is negative at the end of year ${lowYr[0]}: the pre-seed is used up before the follow-on round arrives in month ${sc.v.r2Month}, so the company needs bridge money or a cheaper first year. The figure is exact.`, '');
   out.push(`Monthly figures: [results/${name}_monthly.csv](results/${name}_monthly.csv)`, '');
 
@@ -75,10 +75,11 @@ for (const name of ['conservative', 'base', 'aggressive']) {
       ['Revenue per account a month', ...pk.map(x => per(x, x.rev))],
       ['Ambulance cost per account', ...pk.map(x => per(x, x.tripCost + x.retain))],
       ['Finding members per account', ...pk.map(x => per(x, x.acqC))],
-      ['Contribution per account (revenue less ambulance trips and finding members)', ...pk.map(x => per(x, x.rev - x.tripCost - x.retain - x.acqC))],
+      ['Responders and clinician line per account', ...pk.map(x => per(x, x.careC))],
+      ['Contribution per account (revenue less ambulance trips, responders, clinician line and finding members)', ...pk.map(x => per(x, x.rev - x.tripCost - x.retain - x.acqC - x.careC))],
       ['Operating result per account (after every cost of the company)', ...pk.map(x => per(x, x.pre))],
-      ['Ambulance cost per person covered', ...pk.map(x => '$' + ((x.tripCost + x.retain) / x.lives).toFixed(2))],
-      ['Trips a year per 1,000 people covered', ...pk.map(x => (x.trips * 12 / x.lives * 1000).toFixed(1))],
+      ['Ambulance cost per person included', ...pk.map(x => '$' + ((x.tripCost + x.retain) / x.lives).toFixed(2))],
+      ['Trips a year per 1,000 people included', ...pk.map(x => (x.trips * 12 / x.lives * 1000).toFixed(1))],
     ]), '', `Greater Kampala alone covers its costs from ${k.be ? 'month ' + k.be : 'no month within five years'} and needs ${usd(k.need)} first.`, '');
     baseStatic = { r, R, sim, seedOK, v: sc.v };
   }
@@ -93,7 +94,7 @@ const fill = (id, text) => { html = html.replace(new RegExp(`(<span class="out" 
 fill('o_be', 'month ' + b.r.be); fill('o_need', 'about ' + usd(b.r.need));
 fill('o_a24', 'about ' + rnd(b.R[23].accts)); fill('o_l24', 'about ' + rnd(b.R[23].lives));
 fill('o_a60', 'about ' + rnd(b.R[T - 1].accts)); fill('o_l60', 'about ' + rnd(b.R[T - 1].lives));
-const concl = `<div><b>Month ${b.r.be}</b><span>is the start of the first six months in a row in which membership income covers every cost of running the service in the base case. Across a thousand runs, four in every five land between month ${q(b.sim.be, .1)} and month ${q(b.sim.be, .9)}.</span></div><div><b>${Math.round(b.seedOK * 100)}%</b><span>of runs keep the $${int(b.v.fund)} pre-seed going until the follow-on round in month ${b.v.r2Month}. The typical run needs about ${usd(q(b.sim.need, .5))}.</span></div><div><b>${rnd(q(b.sim.a24, .5))}</b><span>paying accounts at month 24 in the typical run.</span></div>`;
+const concl = `<div><b>Month ${b.r.be}</b><span>is the start of the first six months in a row in which membership income covers every cost of running the service in the base case. Across a thousand runs, four in every five land between month ${q(b.sim.be, .1)} and month ${q(b.sim.be, .9)}.</span></div><div><b>${Math.round(b.seedOK * 100)}%</b><span>of runs keep the $${int(b.v.fund)} pre-seed going until the follow-on round in month ${b.v.r2Month}. The typical run needs about ${usd(q(b.sim.need, .5))}.</span></div><div><b>${rnd(q(b.sim.a24, .5))}</b><span>accounts at month 24 in the typical run.</span></div>`;
 html = html.replace(/(<div class="concl" id="concl">)[\s\S]*?(<\/div>\n  <p class="note" id="mcnote">)/, `$1${concl}$2`);
 html = html.replace(/(<p class="note" id="mcnote">)[^<]*(<\/p>)/, `$1Base case, pre-computed. Your browser recalculates every figure on load. All results are also in <a href="https://github.com/Hillary-arch/Sauti-membership-model-and-simulations-/blob/main/RESULTS.md">RESULTS.md</a>.$2`);
 html = html.replace(/<input class="inl" data-k="(\w+)"( value="[^"]*")?/g, (m, k) => `<input class="inl" data-k="${k}" value="${b.v[k] >= 1000 ? int(b.v[k]) : b.v[k]}"`);
