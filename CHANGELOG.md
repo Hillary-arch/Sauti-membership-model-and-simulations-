@@ -2,6 +2,18 @@
 
 How the Sauti membership model developed. Versions before 1.0 were built and reviewed outside this repository and are recorded here so that the full line of development is visible. From 1.0 onward each change has its own commit.
 
+## 2.0 (27 December 2026)
+Changes after an investor review drawing on Ambulex Solutions, Nairobi, and Sauti's own market and regulatory research.
+- Product described as a membership in Sauti's emergency dispatch network, with up to four ambulance trips a year included. No insurance wording anywhere on the page. Members are told plainly when a trip is not included. A written legal opinion on how the Insurance Regulatory Authority would treat the membership comes before launch.
+- Yearly plan as the main offer: Shs 44,400 a year, with Shs 3,700 a month for those who cannot pay at once. Yearly payers leave only at renewal and have no failed monthly payments.
+- Clinician line: unlimited calls to a nurse or clinician, costed per call, which gives members a reason to stay in a year without an emergency.
+- New channel: companies buy the yearly plan for their staff, with a volume discount, higher expected use for risky sectors, a sales cost per contract and yearly renewal. Contracts start in month 1.
+- New channel: sponsored households, paid by churches, companies and Ugandans abroad, counted apart from paying members because they say nothing about willingness to pay.
+- Open commission per sign-up for VHTs, LC1 chairpersons, SACCOs and churches, agreed with the district.
+- Motorbike first responders reach the patient first on a share of calls, are paid per response, and avoid some ambulance trips.
+- Base case lowered: gatherings sign-up rate 5% (was 8%), telco channel only in the aggressive case, large cities open from month 25. Investors who know Ambulex's scale will judge the base case against it.
+- Unit economics, Kampala breakdown, operations, yearly results and monthly figures show the new channels and costs. Five new verification checks.
+
 ## 1.9 (15 December 2026)
 Changes after a code-level audit of src/engine.js.
 - Break-even defined strictly: the first of six consecutive months with a positive operating result. The first positive month and the first of three in a row are also reported.
